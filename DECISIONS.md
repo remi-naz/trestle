@@ -321,6 +321,7 @@ Answers given 2026-12-19. The user accepted Claude's suggested defaults for ques
 - **Answer:** A setting, `workspace` in `.trestle.yml`: `branch` (default), `worktree` or `current`. `branch` creates `trestle/<spec-name>` when on the main branch and otherwise stays on the developer's branch. `worktree` creates `trestle/<spec-name>` in a worktree next to the project folder (`<project-folder>-<spec-name>`) and does all work there; Trestle never removes it. `current` stays on whatever is checked out. Added as `workspace: branch` if missing. It never pushes or merges, and it stops on unrelated uncommitted changes (except with `worktree`).
 - **Date:** 2026-12-19
 - **Changed 2026-12-19:** It now pushes the feature branch after the final commit, never the main branch (D-063, D-081).
+- **Changed 2026-12-19:** `worktree` branches from the latest main branch, not the current commit (D-083).
 
 ### D-059 Spec verifier
 - **Question:** Do you want the optional Spec Verifier? What should its report include?
@@ -452,6 +453,18 @@ Asked 2026-12-19, after Phase 6. The idea, agreed with the user: Trestle ships t
   5. **Guard plans, approvals and progress notes** (same PreToolUse hook as 3, added at the user's request). An approved test plan is guarded like an approved spec. Any agent is denied edits to a spec or a `*.trestle-run.md` progress note, and setting a test plan to `approved`: only the developer approves, in their own session.
   6. **Git guard** (PreToolUse on Bash, in a Trestle project). Any `git push` that reaches `main`, `master` or the remote's default branch (by refspec, `HEAD` or no refspec while on it, `--all`, `--mirror`) is denied, in every session. Trestle's agents (`trestle:*`) are denied `git commit`, `push`, `checkout`, `switch`, `reset`, `stash`, `worktree`, `rebase`, `merge`, `branch`, `tag`, `cherry-pick`, `revert`, `am` and `pull`. The user asked for pushes to the new feature branch, never main, so build-feature now pushes it after its commit (D-063 changed).
 - **How it is packaged:** `hooks/claude-code.json`, named by `"hooks"` in `.claude-plugin/plugin.json`, not the default `hooks/hooks.json`, because Codex loads a plugin's `hooks/hooks.json` by default (and plugins with hooks can't be listed in its public directory). Plugin agents ignore `hooks` in their frontmatter, so the hooks can't live there. One script, `hooks/trestle_hooks.py` (Python 3 standard library, macOS and Linux), started by `hooks/run.sh`, which does nothing without `python3`. Every hook fails open: unreadable input or files let the action through. Paths come from `.trestle.yml`, found by walking up from the edited file, so worktree runs work too.
+- **Date:** 2026-12-19
+
+## Fixes from the first real run
+
+### D-083 Fixes from the BareMinimum trial
+- **Question:** (Found in the first full build-feature run, on BareMinimum, 2026-12-19; the user asked for them to be fixed.) What does the run show needs changing?
+- **Answer:** Five fixes, all stack-agnostic:
+  1. **Worktree base.** `workspace: worktree` branches `trestle/<spec-name>` from the latest main branch (the remote's, after a fetch, when there is a remote), not from the current commit, and copies in the spec, plan and `.trestle.yml` if they aren't on main (D-058).
+  2. **Test filters.** Setup adds `{tests}` to a `test_command` only if one filtered command works for the whole project, and tries it with a real test from another module. In builds split into modules or packages a filter often fails where the test doesn't live (Gradle's `--tests` did), so the whole-suite command is used there.
+  3. **One test command.** The test writer, implementer and verifier run `test_command` from `.trestle.yml` exactly as written, never a narrower command of their own (the test writer had run only the feature's module).
+  4. **Git is read-only for agents.** The implementer and test writer use git only to read (`status`, `diff`, `log`, `show`), never `stash`, `checkout`, `reset`, `commit` or branch changes. The implementer had stashed its work once to rerun the old code; the hooks' git guard (D-081) would now block that.
+  5. **Status text.** On approval, or any status change, the test plan's Summary and open questions (and a spec's equivalent notes) are updated before or together with the status line, so nothing still reads as draft and the approved-document hook (D-081) doesn't refuse the edit afterwards.
 - **Date:** 2026-12-19
 
 ## Platform facts checked (2026-12-19, code.claude.com/docs)

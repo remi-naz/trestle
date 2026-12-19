@@ -159,7 +159,7 @@ Approval gate:
 
 - A spec with open questions cannot be approved. The developer can answer them, move them to Out of scope, or explicitly accept one as a risk. An accepted risk moves to the Accepted risks section with their reason and the date.
 - Only the developer approves, in their own words in the session. Never approve on your own.
-- On approval set `status: approved`, set `approved` to today's date, set `version` (1.0 for a first approval), and add a changelog line.
+- On approval set `status: approved`, set `approved` to today's date, set `version` (1.0 for a first approval), and add a changelog line. Before or together with the status line, update anything else in the spec that describes its state (a summary or note saying it is a draft, the open questions section), so nothing contradicts the status; once it is approved, only its status and Changelog may change. Do the same whenever the status changes.
 
 Statuses: `draft` → `approved` → `implemented` → `deprecated`. `implemented` is set later, when the build is verified. `deprecated` is set when the thing is retired; keep the file.
 

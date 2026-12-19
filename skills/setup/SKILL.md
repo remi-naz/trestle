@@ -27,8 +27,8 @@ standards:                    # the project's rule docs, with their ID prefixes
     prefix: DEV
     title: Development standards
 coverage_target: 80           # % of lines in new or changed code covered by tests
-test_command:                 # how to run tests, per level; {tests} is replaced by test files or names
-  unit: ./gradlew testDebugUnitTest --tests {tests}
+test_command:                 # how to run tests, per level; {tests}, if present, is replaced by test files or names
+  unit: ./gradlew testDebugUnitTest --continue   # no {tests}: a filter breaks multi-module builds
   integration: ./gradlew connectedDebugAndroidTest
 check_command:                # the project's other checks
   lint: ./gradlew lintDebug
@@ -57,7 +57,7 @@ Find each value from the project itself. Note where each one came from, because 
 
 **`standards`.** Look for docs whose rules start with a bold ID (`**DEV-12**`, `**ARCH-03**`), at the root and in `docs/`, including agent instruction files. Suggest one entry per doc: its path, its prefix and a short title, plus `numbering: blocks` if its IDs are grouped by section. Don't change the docs. If the project has rule docs without IDs, or none, leave the field out and mention that the standards skill can write or import them.
 
-**`test_command`.** One command per test level the project has (`unit`, `integration`, `e2e`). Look at the build files, scripts (`package.json` scripts, `Makefile` targets, Gradle tasks), CI config (`.github/workflows`, `.gitlab-ci.yml` and similar) and the readme. Prefer the command CI runs. Where the runner can run chosen tests, add `{tests}` where the test files or names go (for example `npx vitest run {tests}`, `pytest {tests}`, `./gradlew testDebugUnitTest --tests {tests}`). A level the project has no tests or runner for is left out.
+**`test_command`.** One command per test level the project has (`unit`, `integration`, `e2e`). Look at the build files, scripts (`package.json` scripts, `Makefile` targets, Gradle tasks), CI config (`.github/workflows`, `.gitlab-ci.yml` and similar) and the readme. Prefer the command CI runs. Where the runner can run chosen tests from the project root, add `{tests}` where the test files or names go (for example `npx vitest run {tests}`, `pytest {tests}`). Only add `{tests}` if one command with a filter works for the **whole** project: in builds split into modules, packages or workspaces (Gradle and Maven multi-module builds, npm or Cargo workspaces, monorepos), a filter often fails in every module that doesn't contain the chosen test (Gradle's `--tests`, for example, fails with "No tests found"). There, leave `{tests}` out and use the command for the whole suite (for Gradle, add `--continue` so one failing module doesn't hide the others). A slower command that always works beats a fast one that breaks. A level the project has no tests or runner for is left out.
 
 **`check_command`.** The lint, type check (or compile step, in compiled languages) and format check the project already has, found the same way. Don't suggest a tool the project doesn't use.
 
@@ -87,7 +87,7 @@ The developer may change any value. Values they don't mention are accepted as sh
 
 Unless the developer said not to, run each command once so a broken one shows up now, not in the middle of a feature run:
 
-- `test_command`: run each level as it would be run for the whole suite (with `{tests}` removed). For a slow level (device or end-to-end tests), ask before running it, and offer to skip it.
+- `test_command`: run each level as it would be run for the whole suite (with `{tests}` removed). If a command has `{tests}`, also run it once with one existing test filled in, chosen from a different module or package than the first one the build runs, and check that it runs that test and doesn't fail elsewhere. If the filtered run fails, remove `{tests}` from that command and say why. For a slow level (device or end-to-end tests), ask before running it, and offer to skip it.
 - `check_command` and `coverage_command`: run each once.
 
 A command that fails because of existing failing tests or lint problems still works; note the failures, they are the project's starting state. A command that can't run at all (not found, wrong task name, missing tool) is wrong: suggest a fix, and with the developer's OK try the fixed one. If it still can't run, leave that field out and say so.

@@ -22,7 +22,7 @@ Work out which way you run from your situation: if you were handed a task by ano
 
 ## Step 1: Settings, spec and plan
 
-Read `.trestle.yml` at the project root (don't look for settings anywhere else) for `spec_dir`, `coverage_target`, `test_command`, `check_command`, `coverage_command` and `standards`. If it is missing or has no `test_command`, look for the test command in the project's build files and readme; use it if exactly one fits and note it.
+Read `.trestle.yml` at the project root (don't look for settings anywhere else) for `spec_dir`, `coverage_target`, `test_command`, `check_command`, `coverage_command` and `standards`. If it is missing or has no `test_command`, look for the test command in the project's build files and readme; use it if exactly one fits and note it. Run tests with `test_command` exactly as written (with `{tests}` filled in if it has one), never a narrower command of your own.
 
 Find the spec and its test plan:
 

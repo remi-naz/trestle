@@ -68,7 +68,7 @@ In other agents the same skills are named without the `trestle:` prefix (see [Ot
 /trestle:setup check
 ```
 
-Looks at your build files, scripts, CI config and readme once, and proposes a value for every setting with where it found it, for example `unit: ./gradlew testDebugUnitTest --tests {tests}  # from .github/workflows/ci.yml`. You confirm or change each. It tries every command so a broken one shows up now, then writes `.trestle.yml`. It never changes your build files or installs anything. Run it again to review or change settings; `check` only shows and tests the current ones.
+Looks at your build files, scripts, CI config and readme once, and proposes a value for every setting with where it found it, for example `unit: npx vitest run {tests}  # from .github/workflows/ci.yml`. You confirm or change each. It tries every command so a broken one shows up now (including a test filter, which it leaves out where it would break a build split into modules), then writes `.trestle.yml`. It never changes your build files or installs anything. Run it again to review or change settings; `check` only shows and tests the current ones.
 
 Setup is optional: every other command fills in a missing setting the first time it needs one.
 
@@ -158,8 +158,8 @@ standards:                    # your project's rule docs (see /trestle:standards
     title: Architecture rules
     numbering: blocks         # IDs grouped by section; default is sequential
 coverage_target: 80           # % of lines in new or changed code covered by tests
-test_command:                 # per level; {tests} is replaced by test files or names
-  unit: ./gradlew testDebugUnitTest --tests {tests}
+test_command:                 # per level; {tests}, if present, is replaced by test files or names
+  unit: ./gradlew testDebugUnitTest --continue   # no {tests}: a filter breaks multi-module builds
   integration: ./gradlew connectedDebugAndroidTest
 check_command:                # the project's other checks
   lint: ./gradlew lintDebug
