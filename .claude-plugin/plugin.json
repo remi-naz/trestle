@@ -1,7 +1,7 @@
 {
   "name": "trestle",
   "displayName": "Trestle",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Spec-driven, test-first development for Claude Code: write a detailed spec with stable IDs, design tests from it, write failing tests, then implement until they pass.",
   "author": {
     "name": "Ridill",
