@@ -1,0 +1,15 @@
+{
+  "name": "trestle",
+  "description": "Marketplace for the Trestle plugin: spec-driven, test-first development.",
+  "owner": {
+    "name": "Ridill",
+    "url": "https://github.com/remi-naz"
+  },
+  "plugins": [
+    {
+      "name": "trestle",
+      "source": "./",
+      "description": "Spec-driven, test-first development: specs with stable IDs, test design, red-phase test writing and implementation."
+    }
+  ]
+}
