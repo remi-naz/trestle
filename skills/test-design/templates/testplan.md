@@ -20,7 +20,7 @@ Remove all template comments from the finished plan.
 # <Spec title> test plan
 
 ## Summary
-<!-- Two to four lines: what is tested, how many tests per level, anything the reader must know (draft spec, blocking problems). -->
+<!-- Two to four lines: what is tested, how many tests per level, anything the reader must know (draft spec, blocking problems). Rewrite it when the status changes, so it never contradicts the status line above. -->
 
 | Level | must | should | could | Total |
 |---|---|---|---|---|

@@ -13,6 +13,13 @@ All notable changes to Trestle. The format follows [Keep a Changelog](https://ke
 - `setup` proposes `standards` entries for rule docs it finds with IDs.
 - `build-feature` pushes the feature branch after its final commit (on the same OK), never the main branch.
 
+### Fixed
+- `workspace: worktree` now branches from the latest main branch instead of the current commit.
+- `setup` adds a test filter (`{tests}`) only where it works for the whole project, and tests it; builds split into modules or packages get the whole-suite command.
+- The test writer, implementer and verifier always run `test_command` from `.trestle.yml` as written, never a narrower command.
+- The implementer and test writer use git only to read: no `stash`, `checkout`, `reset` or commits.
+- Approving a test plan or spec updates its summary and notes, so nothing still says "draft".
+
 ## [0.6.0] - 2026-12-19
 
 ### Added

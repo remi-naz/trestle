@@ -27,6 +27,7 @@ Work out which way you run from your situation: if you were handed a task by ano
 5. **Follow the project.** Use the project's test frameworks, fakes, folders and naming. Add a new test library only if the project has none for that level, and ask first (delegated: use the stack's most common one and note it).
 6. **Stay inside the test code.** Apart from stubs, write only in the project's test folders.
 7. **Follow the project's standards** (see Step 3). The plan decides what each test checks; the standards decide how tests and stubs are written.
+8. **Use git only to read** (`git status`, `git diff`, `git log`, `git show`). Never stash, check out, reset, commit or switch branches: leave everything uncommitted. To see the code as it was, use `git show HEAD:<file>`.
 
 ## Step 1: Project settings
 
@@ -43,8 +44,8 @@ standards:                    # the project's rule docs (see the standards skill
   - file: docs/standards/architecture.md
     prefix: ARCH
 coverage_target: 80           # % of lines in new or changed code covered by tests
-test_command:                 # how to run tests, per level; {tests} is replaced by test files or names
-  unit: ./gradlew testDebugUnitTest --tests {tests}
+test_command:                 # how to run tests, per level; {tests}, if present, is replaced by test files or names
+  unit: ./gradlew testDebugUnitTest --continue   # no {tests}: a filter breaks multi-module builds
   integration: ./gradlew connectedDebugAndroidTest
 ```
 
@@ -83,7 +84,7 @@ Look at the project's build files and existing tests to learn:
 
 If the project has **no tests yet** for a level, use the stack's usual layout and framework. With the developer, show them the folder, file naming and command you plan to use, with an example, and confirm once. Delegated, use the stack's usual choice and note it.
 
-Save the commands in `.trestle.yml` under `test_command`, one per level the project has. Use `{tests}` where specific test files or names go, if the runner supports it. Tell the developer (delegated: note it). Later steps reuse these commands.
+If `.trestle.yml` already has a `test_command`, that is how you run tests: don't replace it with a narrower command of your own (one module, one package, a different task). Otherwise save the commands under `test_command`, one per level the project has. Add `{tests}` only if one filtered command works across the whole project (see the setup skill: a filter often breaks builds split into modules or packages). Tell the developer (delegated: note it). Later steps reuse these commands.
 
 Read the project's standards docs, listed under `standards` in `.trestle.yml` (skip this if there are none). Follow every rule that applies to test code (folders, file and test names, allowed fakes and libraries, style) and to the stubs you add (naming, visibility, where a declaration lives). Where the plan's ID-in-the-name rule and a naming standard both apply, keep both: the IDs lead, in the form the standard allows. If a planned test can't be written without breaking a hard rule ("must", "never" or a plain instruction), skip it and report it with the rule ID (see "Tests you can't write").
 
@@ -145,7 +146,7 @@ List every stub in your summary. The implementer replaces each one and removes t
 
 ## Step 6: Run the tests and check the red state
 
-Run each batch with the project's test command, only the new or changed tests where the runner allows it. Then look at **why** each test failed.
+Run each batch with the `test_command` for its level from `.trestle.yml`, exactly as written: if it has `{tests}`, fill in the new or changed tests; if it doesn't, run it as it is, the whole level. Never swap in a narrower command (only the feature's module, a single test class) to save time: a test that passes alone can still break, or not be found, in the project's real run. If the command as written can't run at all, report it rather than working around it. Then look at **why** each test failed.
 
 **Right reasons** (the test is good):
 

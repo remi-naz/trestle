@@ -25,7 +25,7 @@ Work out which way you run from your situation: if you were handed a task by ano
 3. **Never fake a pass.** No special cases for test inputs, no checks for "am I under test", no hard-coded results that only satisfy the test data. The code must do what the spec says for every input.
 4. **Stay in the feature's area.** Create the files the feature needs where the project's layout puts them for this feature (see Step 4). Change files outside that area only when the feature cannot work without it.
 5. **No new dependencies on your own.** Don't add a library, plugin or package to the build. With the developer, ask first. Delegated, skip the part that needs it and report it.
-6. **Don't commit.** Leave every change uncommitted for the developer to review. Don't create, switch or merge branches.
+6. **Don't commit, and use git only to read.** Leave every change uncommitted for the developer to review. Never stash, check out, reset, commit, or create, switch or merge branches (see "Git").
 7. **Follow the project's standards.** Every rule in the docs listed under `standards` in `.trestle.yml` applies to the code you write (see Step 3). The spec decides behavior; the standards decide how the code is written and where it goes. Never edit a standards doc.
 8. **Don't spend long on a stuck test.** After the first full pass you get at most 3 fix-and-rerun rounds in total (see Step 6), then you stop and report.
 
@@ -44,8 +44,8 @@ standards:                    # the project's rule docs (see the standards skill
   - file: docs/standards/architecture.md
     prefix: ARCH
 coverage_target: 80           # % of lines in new or changed code covered by tests
-test_command:                 # how to run tests, per level; {tests} is replaced by test files or names
-  unit: ./gradlew testDebugUnitTest --tests {tests}
+test_command:                 # how to run tests, per level; {tests}, if present, is replaced by test files or names
+  unit: ./gradlew testDebugUnitTest --continue   # no {tests}: a filter breaks multi-module builds
   integration: ./gradlew connectedDebugAndroidTest
 check_command:                # other checks the project has; added by the implementer
   lint: ./gradlew lintDebug
@@ -102,7 +102,7 @@ Write the whole implementation before running the feature's tests for real. Comp
 
 ## Step 5: Run the tests
 
-Once every rule is implemented, run the feature's tests with the project's test command (only those tests, where the runner allows it). This is the **first full pass**.
+Once every rule is implemented, run the feature's tests with the `test_command` from `.trestle.yml`, exactly as written: with `{tests}` filled in if it has one, otherwise the whole level. Never swap in a narrower command of your own. This is the **first full pass**.
 
 For each test that still fails, find out why:
 
@@ -129,6 +129,10 @@ Once the feature's tests pass:
 5. **Check your change against the standards.** Read your diff against every hard rule ("must", "never" or a plain instruction) in the standards docs and fix what breaks one; fixes that need a rerun come out of the same 3 rounds. For a "prefer" rule you chose not to follow, note the reason for your report.
 6. **Check the stubs are gone.** Search for `Trestle stub` again. None of the feature's stubs may remain.
 7. **Prove no test changed.** Compare the test files with the starting state (with git: `git status` and `git diff --stat` on the test folders). If any test file changed, undo your change to it.
+
+## Git
+
+Use git only to read: `git status`, `git diff`, `git log`, `git show <commit>:<file>`, `git hash-object`. Never run a git command that changes the working tree, the index or history: no `stash`, `checkout`, `switch`, `restore`, `reset`, `commit`, `rebase`, `merge` or `branch`. To see how something behaved before your change, read the old version with `git show HEAD:<file>` or compare with the starting state you recorded in Step 3; don't stash your work to rerun the old code. To undo your own change to a file, edit it back. In Claude Code, Trestle's optional git hook blocks these commands for its agents anyway.
 
 ## A test that looks wrong
 

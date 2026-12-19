@@ -181,6 +181,7 @@ Approval gate:
 - A plan can be approved only when the spec is `approved` (or `implemented`), spec ID coverage is 100%, there are no blocking spec problems and no open questions (unless the developer accepts one as a risk, as with specs).
 - Only the developer approves, in their own words. Never approve on your own. Delegated, you never approve.
 - On approval set `status: approved`, set `approved` to today's date, set `version` (1.0 for a first approval), and add a changelog line. Optional tests the developer turned down are struck through, not deleted.
+- In the same step, before or together with the status line, update every place in the plan that describes its state, so nothing still reads as draft (once a plan is approved, only its status and Changelog may change, and Claude Code's optional hooks enforce that): the Summary (no "draft", "not yet approved" or "open questions remain"), the open questions section (each one answered or accepted), and any note about the spec being draft. The same applies whenever the status changes (back to `draft` after a spec change, or `outdated`).
 
 Statuses: `draft` → `approved` → `outdated`. A plan is `outdated` when its spec's version is newer than the plan's `spec_version`.
 
