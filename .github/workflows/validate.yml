@@ -1,0 +1,50 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Validate the Claude Code plugin
+        run: claude plugin validate --strict .
+
+      - name: Check versions match and have a changelog entry
+        run: |
+          set -eu
+          claude_v=$(jq -r .version .claude-plugin/plugin.json)
+          codex_v=$(jq -r .version .codex-plugin/plugin.json)
+          gemini_v=$(jq -r .version gemini-extension.json)
+          echo "Claude Code $claude_v, Codex $codex_v, Gemini CLI $gemini_v"
+          if [ "$claude_v" != "$codex_v" ] || [ "$claude_v" != "$gemini_v" ]; then
+            echo "::error::Manifest versions differ"
+            exit 1
+          fi
+          if ! grep -q "^## \[$claude_v\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no entry for $claude_v"
+            exit 1
+          fi
+
+      - name: Check every skill has a name and description
+        run: |
+          set -eu
+          for f in skills/*/SKILL.md; do
+            dir=$(basename "$(dirname "$f")")
+            head -n 20 "$f" | grep -q "^name: $dir$" || { echo "::error file=$f::name must be $dir"; exit 1; }
+            head -n 20 "$f" | grep -q "^description: ." || { echo "::error file=$f::missing description"; exit 1; }
+          done

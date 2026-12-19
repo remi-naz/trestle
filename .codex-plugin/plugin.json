@@ -1,0 +1,27 @@
+{
+  "name": "trestle",
+  "version": "0.6.0",
+  "description": "Spec-driven, test-first development: write a detailed spec with stable IDs, design tests from it, write failing tests, then implement until they pass.",
+  "author": {
+    "name": "Ridill",
+    "url": "https://github.com/remi-naz"
+  },
+  "homepage": "https://github.com/remi-naz/trestle",
+  "repository": "https://github.com/remi-naz/trestle",
+  "license": "MIT",
+  "keywords": ["tdd", "spec", "specification", "testing", "test-first", "workflow"],
+  "skills": "./skills/",
+  "onboardingSkill": "./skills/setup/SKILL.md",
+  "interface": {
+    "displayName": "Trestle",
+    "shortDescription": "Spec-driven, test-first development",
+    "longDescription": "Write a detailed spec where every rule has a stable ID, design the tests from it, write tests that fail for the right reason, then implement until they pass without touching the tests.",
+    "developerName": "Ridill",
+    "category": "Productivity",
+    "websiteURL": "https://github.com/remi-naz/trestle",
+    "defaultPrompt": [
+      "Use Trestle to set up this project.",
+      "Use Trestle to write a spec for the login screen."
+    ]
+  }
+}
