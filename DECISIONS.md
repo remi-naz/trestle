@@ -258,6 +258,55 @@ Answers given 2026-12-19. The user accepted all of Claude's suggested defaults f
 - **Answer:** A thin Claude Code agent, `agents/test-writer.md`: model sonnet, tools Read, Grep, Glob, Write, Edit and Bash (it must run the tests), preloading the `trestle:test-writing` skill. It cannot ask the developer, so it uses the project's layout or the stack's usual one, notes its assumptions, and returns a fixed summary.
 - **Date:** 2026-12-19
 
+## Phase 4: implementer
+
+Answers given 2026-12-19. The user accepted Claude's suggested defaults for questions 40 to 46, except the number of tries (D-050).
+
+### D-048 New files and folders
+- **Question:** May the implementer create files and folders freely, or only within areas named in the spec?
+- **Answer:** It creates whatever the feature needs inside the feature's area, following the project's layout. A file outside that area (shared code, app-wide setup) is changed only when the feature can't work without it, kept as small as possible, and listed in its report.
+- **Date:** 2026-12-19
+
+### D-049 Dependencies
+- **Question:** May it add dependencies? Ask first, never, or freely?
+- **Answer:** Never on its own. In the developer's session it asks first, naming the library, version and why. Delegated, it builds everything that doesn't need the library and reports what it skipped.
+- **Date:** 2026-12-19
+
+### D-050 Fix-and-rerun limit
+- **Question:** How many fix-and-rerun attempts before it gives up and reports back?
+- **Answer:** After its first full pass, at most 3 fix-and-rerun rounds in total (Claude had suggested 3 rounds without progress, up to 10; the user chose 3 in total so it doesn't spend long). Fixes for regressions and failed checks come out of the same 3. Failures from a test that looks wrong or from the environment don't count. In the developer's session it may ask to keep going, 3 more rounds each time.
+- **Date:** 2026-12-19
+
+### D-051 A test that looks wrong
+- **Question:** If it thinks a test is wrong, what should it do?
+- **Answer:** It never edits tests. It checks the test against the spec; if they disagree it builds what the spec says, leaves the test failing, keeps going, and reports the test ID, spec IDs, why and a suggested fix. It never bends the code to match a test that contradicts the spec.
+- **Date:** 2026-12-19
+
+### D-052 What it runs
+- **Question:** Only the feature's tests, or the full suite? Lint, type checks, formatting?
+- **Answer:** The feature's tests while working, then the full suite to catch regressions, plus the project's lint, type and format checks, and line coverage of new and changed code against `coverage_target` (reported, since it can't write tests). Failures that existed before it started are noted and not its job. The commands are saved in `.trestle.yml` as `check_command` (per check) and `coverage_command`, only for checks the project already has.
+- **Date:** 2026-12-19
+
+### D-053 Changing existing code
+- **Question:** May it touch existing code outside the feature? Within what limits?
+- **Answer:** Once tests are green it may tidy its own new code freely. Existing code only gets the small changes the feature needs (add a parameter, extract a function, register a screen), never unrelated cleanups, and every existing file it touched is listed.
+- **Date:** 2026-12-19
+
+### D-054 Committing
+- **Question:** Should it commit? With what convention?
+- **Answer:** No. It leaves all changes uncommitted for review and never creates or switches branches. Branches and commits are decided with the orchestrator in Phase 5.
+- **Date:** 2026-12-19
+
+### D-055 Stubs and starting conditions
+- **Question:** (Claude's suggestion, accepted with the defaults.) What must be true before and after it runs?
+- **Answer:** It starts only from an approved spec and approved test plan whose tests exist (in the developer's session, the developer can tell it to go ahead on a draft plan; delegated, it stops). It must replace every `Trestle stub`, keeping their signatures, so none remain. It records the test files at the start and checks at the end that none changed; Phase 5's orchestrator repeats that check with git. It never changes the spec's status.
+- **Date:** 2026-12-19
+
+### D-056 Agent shape
+- **Question:** (Follows from D-005, D-006 and D-028.) How is the implementer agent built?
+- **Answer:** A thin Claude Code agent, `agents/implementer.md`: model sonnet, tools Read, Grep, Glob, Write, Edit and Bash, preloading the `trestle:implementation` skill. It cannot ask the developer, so it takes the delegated path at each question and returns a fixed seven-part summary.
+- **Date:** 2026-12-19
+
 ## Platform facts checked (2026-12-19, code.claude.com/docs)
 - Only `name` is required in `plugin.json`. `version` pins users until bumped.
 - Plugin names may not start with `claude-`, `anthropic-` or `cc-plugin-`. `trestle` is clear.
