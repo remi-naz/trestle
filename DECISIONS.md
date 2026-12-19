@@ -155,6 +155,60 @@ Answers given 2026-12-19. D-018 to D-027 were Claude's suggestions; the user app
 - **Date:** 2026-12-19
 - **Implication:** Skills follow the open Agent Skills format (agentskills.io) and use only its common frontmatter (`name`, `description`), no Claude-only fields like `argument-hint` and no `$ARGUMENTS`. Project settings live in one tool-neutral file, `.trestle.yml` (D-018). Knowledge lives in skills so the whole workflow can run inline in any agent; agent files (test writer, implementer) are thin per-tool wrappers. Packaging for each tool (Claude Code plugin, Codex plugin, Gemini CLI extension) is added in Phase 6, all listed from `remi-naz/plugin-basket`.
 
+## Phase 2: test designer
+
+Answers given 2026-12-19. The user accepted all of Claude's suggested defaults for questions 26 to 33.
+
+### D-029 What a test entry contains
+- **Question:** What does a good test plan look like?
+- **Answer:** One entry per test with a test ID, a plain title, the spec IDs it covers, level (unit, integration, e2e), priority (must, should, could), Given/When/Then, fakes, test data with boundary values, and notes on why that level.
+- **Date:** 2026-12-19
+
+### D-030 Test levels
+- **Question:** Mostly unit tests, or more integration tests?
+- **Answer:** Many small unit tests, fewer integration tests, only a few end-to-end tests for the main happy paths and the failures that matter most. The plan says why whenever it picks a level bigger than unit, and never tests the same rule the same way at two levels.
+- **Date:** 2026-12-19
+
+### D-031 Fakes
+- **Question:** Fake at the boundaries only, or freely?
+- **Answer:** Fake only what is outside the feature's own code (network, database, clock, files, device, other apps and SDKs); use real code for everything inside. The plan names what to fake and how it behaves, not which library. Simple fakes are preferred to mocks that check calls, unless the rule is about the call itself.
+- **Date:** 2026-12-19
+
+### D-032 Every spec ID is covered
+- **Question:** Must every spec ID have at least one test? Any exemptions?
+- **Answer:** Yes, 100% spec ID coverage. A rule that can't sensibly be automated gets a "checked by hand" entry with how to check it and why. Optional (`could`) tests alone don't cover a rule.
+- **Date:** 2026-12-19
+
+### D-033 Without a spec
+- **Question:** How should the test designer behave when there is no spec?
+- **Answer:** Read the code first, then ask the developer to confirm each behavior in plain words; never turn code into rules without confirmation, and point out likely bugs. For a big feature it suggests writing a spec first. The delegated agent cannot do this, so it only lists the behaviors it found as open questions.
+- **Date:** 2026-12-19
+
+### D-034 Special kinds of tests
+- **Question:** Property-based, snapshot, contract or visual regression tests?
+- **Answer:** Suggested only where they clearly fit, always marked optional so the developer chooses.
+- **Date:** 2026-12-19
+
+### D-035 Test plan location and format
+- **Question:** Where do test plans live, and in what format?
+- **Answer:** Next to the spec as `<name>.testplan.md`, Markdown with YAML frontmatter (spec, spec_version, area, area_code, status, version, coverage_target, created, updated, approved). Statuses: draft, approved, outdated (the spec's version moved past `spec_version`). Only the developer approves; a plan can't be approved while its spec is draft, coverage is under 100%, or blocking spec problems or open questions remain. Tests get IDs `T-<AREA>-NNN`, never reused. Updates follow the spec changelog's list of IDs added, changed and removed.
+- **Date:** 2026-12-19
+
+### D-036 Spec problems
+- **Question:** Flag gaps and contradictions back to the spec writer, or just list them?
+- **Answer:** List each at the top of the plan with its IDs and the tests it blocks; a blocking problem keeps the plan draft. The test designer never edits the spec. In the developer's session it offers to fix the spec with them using the spec-writing skill.
+- **Date:** 2026-12-19
+
+### D-037 Line coverage target
+- **Question:** What line coverage should be the default? (Asked by the user.)
+- **Answer:** Claude recommended 80% of the lines in new or changed code, not the whole project, as a backup to 100% spec ID coverage. Saved per project as `coverage_target` in `.trestle.yml` (added with 80 if missing). The test plan states it; the implementer and verifier (Phases 4 and 5) measure it.
+- **Date:** 2026-12-19, confirmed by the user 2026-12-19
+
+### D-038 Agent shape
+- **Question:** (Follows from D-005, D-006 and D-028.) How is the test designer agent built?
+- **Answer:** A thin Claude Code agent, `agents/test-designer.md`: model opus, tools Read, Grep, Glob, Write, Edit (no shell), preloading the `trestle:test-design` skill. It is only for an existing spec, since subagents can't ask the developer questions; it puts questions and spec problems in the plan and returns a fixed five-part summary.
+- **Date:** 2026-12-19
+
 ## Platform facts checked (2026-12-19, code.claude.com/docs)
 - Only `name` is required in `plugin.json`. `version` pins users until bumped.
 - Plugin names may not start with `claude-`, `anthropic-` or `cc-plugin-`. `trestle` is clear.
@@ -163,3 +217,4 @@ Answers given 2026-12-19. D-018 to D-027 were Claude's suggestions; the user app
 - `claude plugin validate .` checks the plugin; `--strict` turns warnings into errors.
 - Skills (checked 2026-12-19): SKILL.md frontmatter supports `name`, `description` (description plus `when_to_use` is cut at 1,536 characters in the listing), `argument-hint`, `arguments`, `disable-model-invocation`, `user-invocable`, `allowed-tools`, `model`, `effort`, `context: fork` and more. Supporting files are linked with relative Markdown links. `$ARGUMENTS` holds the typed arguments. Keep SKILL.md under 500 lines. Plugin skills are invoked as `/trestle:<skill>`.
 - Other agents (checked 2026-12-19, search results, not yet tested): Codex reads Agent Skills and has plugins with `.codex-plugin/plugin.json` and marketplaces at `.agents/plugins/marketplace.json` (OpenAI says it can also read `.claude-plugin/marketplace.json`). Gemini CLI reads Agent Skills from `.gemini/skills/`, `.agents/skills/` or extensions installed with `gemini extensions install <github-url>`. Cursor and Copilot also read SKILL.md.
+- Subagents (checked 2026-12-19): `tools` takes a comma string or a list; `skills` preloads the full skill content at startup; plugin agents can preload a skill from the same plugin by its plugin-scoped name (`trestle:test-design`, tested with `claude -p --plugin-dir`). AskUserQuestion is not available to subagents.

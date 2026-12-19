@@ -30,6 +30,7 @@ Trestle keeps its project settings in one file at the project root, `.trestle.ym
 spec_dir: docs/specs          # where specs are saved
 id_prefixes:                  # extra ID prefixes on top of the defaults
   DEV: development standard
+coverage_target: 80           # used by later steps: % of lines in new or changed code
 ```
 
 - If `.trestle.yml` exists, read it.
