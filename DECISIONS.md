@@ -351,6 +351,50 @@ Answers given 2026-12-19. The user accepted Claude's suggested defaults for ques
 - **Answer:** `build-feature` is a main-session skill that delegates stages 2 to 5 to Trestle's agents where the tool has them, and runs the stage skills inline where it doesn't. `agents/spec-verifier.md` is a thin agent: model opus, tools Read, Grep, Glob and Bash (to run tests, checks and coverage), preloading `trestle:spec-verification`.
 - **Date:** 2026-12-19
 
+## Phase 6: setup, docs and release
+
+Answers given 2026-12-19. The user accepted all of Claude's suggested defaults for questions 53 to 57 and the extra Phase 6 questions, and had nothing to add to the "anytime" questions.
+
+### D-065 Setup command
+- **Question:** Should `/setup` write to CLAUDE.md, a separate config file, or plugin `userConfig`? Which fields?
+- **Answer:** A `setup` skill that looks at the project once and proposes every `.trestle.yml` field: `spec_dir`, `id_prefixes`, `coverage_target`, `test_command` per level, `check_command`, `coverage_command` and `workspace`. The developer confirms or changes each before it writes. It writes only `.trestle.yml`, never CLAUDE.md, AGENTS.md or GEMINI.md, and never plugin `userConfig` (that is Claude-only, against D-028). Running it again shows the current values and changes only what the developer asks. The other skills keep working without it, filling in settings as they go.
+- **Date:** 2026-12-19
+
+### D-066 Versioning and changelog
+- **Question:** Semver? A CHANGELOG?
+- **Answer:** Semantic versions with a `CHANGELOG.md` (Keep a Changelog style). This release is 0.6.0. It becomes 1.0.0 only after one full real run on BareMinimum or Oar, which is part of the definition of done and hasn't happened yet. Each release gets a git tag `vX.Y.Z`. The version is kept the same in every manifest (Claude Code, Codex, Gemini CLI).
+- **Date:** 2026-12-19
+
+### D-067 CI
+- **Question:** Add a GitHub Actions workflow that runs `claude plugin validate --strict`?
+- **Answer:** Yes, on every pull request and push to `main`. It also checks that the version is the same in every manifest and has a CHANGELOG entry.
+- **Date:** 2026-12-19
+
+### D-068 README depth
+- **Question:** Quick start only, or a full guide with a worked example?
+- **Answer:** A quick start at the top, then a fuller guide: each command, settings, the spec format and ID scheme, and one worked example (a login screen from spec to passing tests).
+- **Date:** 2026-12-19
+
+### D-069 Example spec and plan
+- **Question:** Include an example spec and test plan in the repo?
+- **Answer:** Yes, in `examples/`: one small approved spec and its approved test plan, which the README's worked example points to. They are reference only; no skill reads them.
+- **Date:** 2026-12-19
+
+### D-070 Packaging for other agents
+- **Question:** (Follows from D-028.) Add packaging for Codex and Gemini CLI in this phase?
+- **Answer:** Yes. A Codex plugin manifest (`.codex-plugin/plugin.json`) and a Gemini CLI extension (`gemini-extension.json` with a `GEMINI.md` context file), both using the same `skills/` folder, and Codex listed from plugin-basket. Both are marked "untested" in the README until the user tries them. Neither CLI is installed on the user's Mac, so they were checked only against the vendors' docs.
+- **Date:** 2026-12-19
+
+### D-071 Marketplace pinning
+- **Question:** Should plugin-basket point Trestle at the latest `main` or a release?
+- **Answer:** At the release tag (for example `v0.6.0`), so installs change only when the user releases. Each release bumps the tag in plugin-basket.
+- **Date:** 2026-12-19
+
+### D-072 Anything else
+- **Question:** Anything in the current workflow Trestle should fix, or anything the agents must never do that isn't covered?
+- **Answer:** No.
+- **Date:** 2026-12-19
+
 ## Platform facts checked (2026-12-19, code.claude.com/docs)
 - Only `name` is required in `plugin.json`. `version` pins users until bumped.
 - Plugin names may not start with `claude-`, `anthropic-` or `cc-plugin-`. `trestle` is clear.
