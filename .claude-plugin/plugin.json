@@ -17,5 +17,6 @@
     "testing",
     "test-first",
     "workflow"
-  ]
+  ],
+  "hooks": "./hooks/claude-code.json"
 }

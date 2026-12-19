@@ -6,10 +6,12 @@ All notable changes to Trestle. The format follows [Keep a Changelog](https://ke
 
 ### Added
 - `standards` skill: writes, imports, checks or changes a project's own development standards, architecture rules and any other kind of rule, each with a stable ID like `DEV-12`, registered under `standards` in `.trestle.yml`. Trestle ships no rules of its own. `check` reviews existing docs read-only, reports problems with suggested fixes, and fixes them on request.
+- Optional Claude Code hooks (`hooks/claude-code.json`, named only in `.claude-plugin/plugin.json`): the implementer agent can't edit test files, its work is checked against the test-file snapshots when it stops, approved specs and test plans can only change through a status change or a Changelog entry, agents can't edit specs or progress notes or approve anything, nothing is pushed to the main branch and agents can't commit or move branches, and a new session is told about any unfinished `build-feature` run. Other agents don't load them, and the skills' own rules are unchanged.
 
 ### Changed
 - The test designer, test writer and implementer follow the project's standards, and the verifier checks new and changed code against them: a broken "must" or "never" rule fails the feature unless you approve an exception, which `build-feature` records in the progress note.
 - `setup` proposes `standards` entries for rule docs it finds with IDs.
+- `build-feature` pushes the feature branch after its final commit (on the same OK), never the main branch.
 
 ## [0.6.0] - 2026-12-19
 

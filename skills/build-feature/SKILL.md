@@ -67,7 +67,7 @@ Then:
 - **`worktree`:** create the branch `trestle/<spec-name>` from the current commit in a new worktree next to the project folder, named `<project-folder>-<spec-name>` (for example `git worktree add ../myapp-login-flow -b trestle/login-flow`). If the spec, its plan or `.trestle.yml` are not committed, copy them into the worktree. From then on, every file you read or write, every command you run and every path you give an agent is in the worktree; tell the developer its path. If your tool can switch the session into a worktree, you may use that instead. Never remove the worktree: the developer does that after merging.
 - **`current`:** stay on the current branch, even if it is the main branch, and say so in one line.
 - If `trestle/<spec-name>` already exists (or its worktree folder does), ask whether to continue on it or use `trestle/<spec-name>-2`.
-- Never push, never merge.
+- Never merge, and never push the main branch. The feature branch is pushed only in stage 6.
 
 If the project doesn't use git, skip this, and use file snapshots instead of git in "No test changed".
 
@@ -230,7 +230,7 @@ Give the developer a short summary:
 
 Then ask, in one question, whether to:
 
-1. **Mark the spec `implemented` and commit** (suggested, when every feature test passes and verification found no gaps they didn't accept), or
+1. **Mark the spec `implemented`, commit and push the feature branch** (suggested, when every feature test passes and verification found no gaps they didn't accept), or
 2. **Leave everything uncommitted** for them to review first.
 
 On their yes:
@@ -238,7 +238,8 @@ On their yes:
 1. Set the spec's `status: implemented` and add a changelog line, as the spec-writing skill describes (the version doesn't change).
 2. Set the progress note's `stage: done`.
 3. Commit every change of this run in **one** commit, using the project's commit-message style (read the recent `git log`). Without a style, use `Implement <spec title> (<spec-name>)`, with the spec version and the number of tests in the body. Use the developer's git configuration as it is: never pass an author, never skip hooks or signing.
-4. Show the commit and branch. Don't push, merge or open a pull request unless the developer asks.
+4. **Push the feature branch**, if the project has a remote: `git push -u origin <branch>`. Push only a branch this run created or the developer's own feature branch, **never the main branch** (`main`, `master` or the remote's default). With `workspace: current` on the main branch, don't push; say the commit is local and suggest moving it to a branch. Never force-push. If the push fails (no access, branch protection, no network), say so and leave the commit in place.
+5. Show the commit, the branch and where it was pushed. Don't merge or open a pull request unless the developer asks.
 
 If they want to wait, leave everything as it is and tell them that running this skill again on the spec picks up at the commit.
 
@@ -250,5 +251,5 @@ If they want to wait, leave everything as it is and tell them that running this 
 4. **Never edit a test to make it pass**, and never let a stage that does go through: "No test changed" is not optional.
 5. **Never edit a standards doc** during a run, and never record a standards exception the developer didn't approve.
 6. **Never loosen a stage's rules** (the 3-round limit, no new dependencies on its own, never touching the spec from a test stage). If a stage stops, show why.
-7. **Don't commit, push, switch branches or create worktrees** except as Step 0 and stage 6 describe.
+7. **Don't commit, push, switch branches or create worktrees** except as Step 0 and stage 6 describe. Never push to the main branch.
 8. **Keep the developer informed briefly.** After each stage, a few lines: what was done, what's next. The full reports are in the files and the progress note.

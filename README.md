@@ -139,7 +139,7 @@ Checks a built feature against its spec without changing anything. For every spe
 /trestle:build-feature the login screen
 ```
 
-Runs the whole chain for one feature in your session. It stops only where you must decide: approving the spec, answering the test plan's questions and approving it, a dependency or a test that looks wrong, and the final commit. On your main branch it creates `trestle/<spec-name>`; set `workspace: worktree` to work in a separate git worktree instead, or `workspace: current` to stay on your branch. It never pushes. After the implementer it proves no test file changed, restoring and sending the work back if one did. Each run keeps a short progress note next to the spec, `login.trestle-run.md`, so running it again picks up where it stopped. If you changed an approved spec, running it again updates only the affected tests and code. At the end it marks the spec `implemented` and makes one commit, only when you say so.
+Runs the whole chain for one feature in your session. It stops only where you must decide: approving the spec, answering the test plan's questions and approving it, a dependency or a test that looks wrong, and the final commit. On your main branch it creates `trestle/<spec-name>`; set `workspace: worktree` to work in a separate git worktree instead, or `workspace: current` to stay on your branch. It never pushes to your main branch. After the implementer it proves no test file changed, restoring and sending the work back if one did. Each run keeps a short progress note next to the spec, `login.trestle-run.md`, so running it again picks up where it stopped. If you changed an approved spec, running it again updates only the affected tests and code. At the end, only when you say so, it marks the spec `implemented`, makes one commit and pushes the feature branch (never the main branch).
 
 ## Settings
 
@@ -210,7 +210,20 @@ The [`examples/`](examples) folder holds a finished spec and test plan for "Sign
 3. **The tests.** On a new branch, `trestle/login`, the test writer writes tests named like `` `T-AUTH-003 VAL-AUTH-003 rejects a 7-character password` ``. In Kotlin it adds a stub `SignInViewModel` whose functions throw "not implemented" so the tests compile, then runs them: all 13 tests fail on assertions or the stub, none on a compile error.
 4. **The implementation.** The implementer replaces the stubs and builds the logic and screen until all tests pass, then runs the full suite, lint and coverage (say 91% of new lines against a target of 80). `build-feature` compares every test file with the snapshot it took after step 3: none changed.
 5. **Verification.** The verifier reports 18 IDs verified and `UI-AUTH-002` to check by hand, and flags nothing the spec didn't ask for.
-6. **Commit.** You check the screen reader by hand and say "commit". Trestle marks the spec `implemented` and makes one commit with the spec, plan, tests, code and progress note. You push and open the pull request yourself.
+6. **Commit.** You check the screen reader by hand and say "commit". Trestle marks the spec `implemented` and makes one commit with the spec, plan, tests, code and progress note, then pushes `trestle/login-flow`. You open the pull request yourself.
+
+## Optional Claude Code hooks
+
+In Claude Code, Trestle also installs hooks that turn some of its rules into hard checks, and one that helps you pick up where you left off. They are extra: the skills follow the same rules on their own, and other agents never load the hooks (the hook file is named only in `.claude-plugin/plugin.json`).
+
+- **Tests stay put while implementing.** The `implementer` agent can't edit a test file: one listed in the run's progress note, or one whose path looks like a test (`test/`, `src/androidTest/`, `*Test.kt`, `*.test.ts`, `test_*.py` and similar). While a run is in its implementation stage, other agents can't edit the recorded test files either, and in your own session Claude asks you first.
+- **The implementer's work is checked when it finishes.** When the `implementer` agent stops, the hook compares the recorded test files with their snapshots in the progress note. If one changed or is gone, it sends the agent back once to restore it and fix the code instead. `build-feature` still runs its own check afterwards.
+- **Approved specs don't drift.** An `approved` or `implemented` spec can only be edited in a way that changes its status (back to `draft`, or on to `implemented` or `deprecated`) or touches nothing but its Changelog section. Anything else is refused with a note to go through the spec-writing skill.
+- **Specs, plans and progress notes stay in your hands.** Trestle's agents can't edit a spec or a progress note, and can't set a spec or test plan to `approved`: only you approve, in your own session. An approved test plan is guarded like an approved spec: only a status change or a Changelog entry.
+- **Nothing is pushed to the main branch.** In a Trestle project, a `git push` that would reach `main`, `master` or the remote's default branch is refused, and Trestle's agents can't commit, push, switch branches, reset or stash at all. `build-feature` commits and pushes the feature branch itself, at the end.
+- **Unfinished runs are noticed.** When a session starts, a hook looks for progress notes that aren't `done` and tells Claude which feature stopped at which stage, so it can offer to continue with `build-feature`. It says nothing when no run is in progress, and it never starts anything on its own.
+
+The hooks read `spec_dir` from `.trestle.yml` and do nothing in a project without it. They need `python3` (standard library only) and `git`, and do nothing if `python3` is missing. If a hook can't read something, it lets the action through rather than block you.
 
 ## Other coding agents
 
@@ -220,7 +233,7 @@ The skills use the open [Agent Skills](https://agentskills.io) format, so the sa
 - **Gemini CLI:** `gemini extensions install https://github.com/remi-naz/trestle`. Uses `gemini-extension.json` and `GEMINI.md`. Gemini CLI may also try to load the files in `agents/`, which are written for Claude Code; if it complains about them, the skills still run every stage in your session.
 - **Cursor, Copilot and others** that read Agent Skills: copy or link the folders in `skills/` into the agent's skills folder.
 
-Without Claude Code's agents, `build-feature` runs each stage's skill in your session instead of delegating it.
+Without Claude Code's agents, `build-feature` runs each stage's skill in your session instead of delegating it. The [optional hooks](#optional-claude-code-hooks) are Claude Code only; the skills enforce the same rules without them.
 
 ## Releases
 
