@@ -307,6 +307,50 @@ Answers given 2026-12-19. The user accepted Claude's suggested defaults for ques
 - **Answer:** A thin Claude Code agent, `agents/implementer.md`: model sonnet, tools Read, Grep, Glob, Write, Edit and Bash, preloading the `trestle:implementation` skill. It cannot ask the developer, so it takes the delegated path at each question and returns a fixed seven-part summary.
 - **Date:** 2026-12-19
 
+## Phase 5: orchestrator and verification
+
+Answers given 2026-12-19. The user accepted Claude's suggested defaults for questions 47 to 52, and asked for the branch or worktree choice to be a setting (D-058).
+
+### D-057 How hands-on build-feature is
+- **Question:** Pause for approval after each stage, or run straight through and report?
+- **Answer:** It stops only where the developer must decide: approving the spec, the test plan's open questions and its approval, a dependency or a test that looks wrong, a stage that failed in a way the next can't build on, and the final commit. Between those it runs straight through and reports each stage in a few lines.
+- **Date:** 2026-12-19
+
+### D-058 Branch, worktree or current branch
+- **Question:** Should it work on a new branch automatically? Naming? Worktrees?
+- **Answer:** A setting, `workspace` in `.trestle.yml`: `branch` (default), `worktree` or `current`. `branch` creates `trestle/<spec-name>` when on the main branch and otherwise stays on the developer's branch. `worktree` creates `trestle/<spec-name>` in a worktree next to the project folder (`<project-folder>-<spec-name>`) and does all work there; Trestle never removes it. `current` stays on whatever is checked out. Added as `workspace: branch` if missing. It never pushes or merges, and it stops on unrelated uncommitted changes (except with `worktree`).
+- **Date:** 2026-12-19
+
+### D-059 Spec verifier
+- **Question:** Do you want the optional Spec Verifier? What should its report include?
+- **Answer:** Yes, always run at the end of build-feature, and usable on its own as the `spec-verification` skill (a skill plus a thin agent, per D-028). Read-only. It reports every spec ID with its tests and a verdict (verified, test fails, not tested, weak test, code differs, by hand, not run), rules the code doesn't follow even where a test passes, behavior the spec never asked for, leftover stubs, changed test files, check problems, and coverage of new and changed lines against `coverage_target`. Coverage alone doesn't fail a feature.
+- **Date:** 2026-12-19
+
+### D-060 Resuming a run
+- **Question:** Should it resume a half-finished run? How is state tracked?
+- **Answer:** Yes. It reads where the feature stands from the files (spec and plan status, test IDs in the code, test results, stubs), plus a short progress note next to the spec, `<spec-name>.trestle-run.md`, with the stage, branch, worktree, the test files' git blob snapshots and notes. Where they disagree the files win. The note is committed with the feature.
+- **Date:** 2026-12-19
+
+### D-061 Spec changes
+- **Question:** A separate command for "spec changed, update tests and implementation"?
+- **Answer:** No. Running build-feature again on a changed and re-approved spec finds the plan outdated and carries the change through: the plan is updated from the spec's changelog, then only the affected tests, then the code.
+- **Date:** 2026-12-19
+
+### D-062 Parallel implementers
+- **Question:** Parallel implementers for big specs, or always one?
+- **Answer:** Always one, and one stage at a time. Parallel implementers edit the same files and clash, and the 3-round limit keeps a single run short.
+- **Date:** 2026-12-19
+
+### D-063 Committing and the test-file check
+- **Question:** (Follows from D-054 and D-055; Claude's suggestion, accepted with the defaults.) Who commits, and how is "no test changed" enforced?
+- **Answer:** After the tests are written, build-feature stores each test file with `git hash-object -w` and writes the hashes into the progress note. After the implementer it compares them; a changed test is restored from its blob and the work goes back to the implementer once (counted in its 3 rounds); a second change stops the run. At the end, on the developer's yes, it marks the spec `implemented` and makes one commit in the project's message style with the developer's own git config (never an author override, never skipping hooks or signing). It never pushes, merges or opens a pull request unless asked.
+- **Date:** 2026-12-19
+
+### D-064 Agent shapes
+- **Question:** (Follows from D-005, D-006 and D-028.) How are build-feature and the verifier built?
+- **Answer:** `build-feature` is a main-session skill that delegates stages 2 to 5 to Trestle's agents where the tool has them, and runs the stage skills inline where it doesn't. `agents/spec-verifier.md` is a thin agent: model opus, tools Read, Grep, Glob and Bash (to run tests, checks and coverage), preloading `trestle:spec-verification`.
+- **Date:** 2026-12-19
+
 ## Platform facts checked (2026-12-19, code.claude.com/docs)
 - Only `name` is required in `plugin.json`. `version` pins users until bumped.
 - Plugin names may not start with `claude-`, `anthropic-` or `cc-plugin-`. `trestle` is clear.

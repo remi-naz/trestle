@@ -4,7 +4,7 @@ Spec-driven, test-first development for [Claude Code](https://code.claude.com).
 
 Trestle helps you build software in a fixed order: write a detailed spec where every rule has a stable ID (like `REQ-AUTH-003`), design the tests from that spec, write tests that fail for the right reason, then implement until they pass without touching the tests. It works with any language or stack. The skills use the open [Agent Skills](https://agentskills.io) format, so they are meant to work in other coding agents too (Codex, Gemini CLI, Cursor and more); Claude Code is supported first.
 
-> **Status:** early development. The spec writer, test designer, test writer and implementer are ready to try; the rest is not built yet.
+> **Status:** early development. Every stage and the `build-feature` command are ready to try; setup and wider packaging come next.
 
 ## Install
 
@@ -33,6 +33,7 @@ test_command:         # added by the test writer; {tests} is replaced by test fi
 check_command:        # added by the implementer: the project's other checks
   lint: ./gradlew lintDebug
 coverage_command: ./gradlew koverXmlReport
+workspace: branch    # build-feature: branch | worktree | current
 ```
 
 Templates: feature flow, screen/navigation flow, API endpoint, data model, design system. Every rule gets an ID like `REQ-AUTH-003` (prefixes REQ, VAL, ERR, STATE, UI, PERF, SEC, plus any your project adds).
@@ -67,7 +68,24 @@ Builds the feature from its approved spec until the tests pass, and never edits,
 
 Run it in your session, or hand the spec to the `trestle:implementer` agent, which returns what passes, what still fails and why, and every file it changed.
 
-## Planned components
+## Building a feature end to end
+
+```
+/trestle:build-feature docs/specs/auth/login.md
+/trestle:build-feature the login screen
+```
+
+Runs the whole chain for one feature in your session: spec, test plan, tests, implementation and verification. It stops only where you must decide: approving the spec, answering the test plan's questions and approving it, a dependency or a test that looks wrong, and the final commit. On your main branch it creates `trestle/<spec-name>`; set `workspace: worktree` in `.trestle.yml` to work in a separate git worktree instead, or `workspace: current` to stay on your branch. It never pushes. After the implementer it proves no test file changed, restoring and sending the work back if one did. Each run keeps a short progress note next to the spec, `login.trestle-run.md`, so running it again picks up where it stopped. If you changed an approved spec, running it again updates only the affected tests and code. At the end it marks the spec `implemented` and makes one commit, only when you say so.
+
+## Verifying a feature against its spec
+
+```
+/trestle:spec-verification docs/specs/auth/login.md
+```
+
+Checks a built feature against its spec without changing anything. For every spec ID it reports the tests that cover it and whether they pass, and it reads the code itself: rules the code doesn't follow even where a test passes, tests that don't really check their rule, and behavior the spec never asked for. It also reports leftover stubs, changed test files, the project's checks and coverage against `coverage_target`. `build-feature` runs it at the end through the `trestle:spec-verifier` agent.
+
+## Components
 
 | Component | Kind | What it does |
 |---|---|---|
@@ -76,7 +94,7 @@ Run it in your session, or hand the spec to the `trestle:implementer` agent, whi
 | `test-writer` | Agent | Writes the tests and proves they fail for the right reason |
 | `implementer` | Agent | Implements the feature until the tests pass, never editing tests |
 | `build-feature` | Skill | Runs the whole chain in your session |
-| `spec-verifier` | Agent (optional) | Checks every spec ID is covered by a test |
+| `spec-verification` | Skill + agent | Checks the code and tests against every spec ID |
 
 ## License
 
