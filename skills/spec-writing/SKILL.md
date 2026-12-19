@@ -29,7 +29,7 @@ Trestle keeps its project settings in one file at the project root, `.trestle.ym
 # Trestle project settings
 spec_dir: docs/specs          # where specs are saved
 id_prefixes:                  # extra ID prefixes on top of the defaults
-  DEV: development standard
+  A11Y: accessibility
 coverage_target: 80           # used by later steps: % of lines in new or changed code
 ```
 
@@ -74,6 +74,8 @@ If the project has code, look for what the spec touches: existing models, screen
 - spot conflicts between what the developer described and what exists, and ask about each,
 - add related specs to the `related` list.
 
+Also read the project's standards docs listed under `standards` in `.trestle.yml`, if any. A spec decides behavior, not how code is built, so it shouldn't repeat a standard; but if what the developer describes can't be built without breaking one (for example the spec asks a screen to call the server directly and `ARCH-21` says only repositories may), point it out with the rule ID and ask whether to change the spec or, later, the rule.
+
 Tell the developer briefly what you found that matters. If there is no code yet, skip this.
 
 ## Step 5: IDs
@@ -90,7 +92,7 @@ Every rule gets an ID of the form `PREFIX-AREA-NNN`, for example `REQ-AUTH-003`.
 | `PERF` | Performance or resource rule | PERF-AUTH-001 Sign-in responds within 2 s at p95. |
 | `SEC` | Security or privacy rule | SEC-AUTH-002 The password is never logged. |
 
-Before the interview, ask the developer once whether this project needs other prefixes, giving an example such as `DEV` for development standards, `A11Y` for accessibility or `I18N` for translations. Skip this question if `.trestle.yml` already lists `id_prefixes` and the developer doesn't want more. Save any they add under `id_prefixes` in `.trestle.yml`.
+Before the interview, ask the developer once whether this project needs other prefixes, giving an example such as `A11Y` for accessibility or `I18N` for translations. Project-wide rules about how code is written (like `DEV-12` or `ARCH-03`) are not spec IDs; they belong in the project's standards, written with the standards skill. Skip this question if `.trestle.yml` already lists `id_prefixes` and the developer doesn't want more. Save any they add under `id_prefixes` in `.trestle.yml`.
 
 ID rules:
 

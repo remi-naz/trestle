@@ -26,7 +26,8 @@ Work out which way you run from your situation: if you were handed a task by ano
 4. **Stay in the feature's area.** Create the files the feature needs where the project's layout puts them for this feature (see Step 4). Change files outside that area only when the feature cannot work without it.
 5. **No new dependencies on your own.** Don't add a library, plugin or package to the build. With the developer, ask first. Delegated, skip the part that needs it and report it.
 6. **Don't commit.** Leave every change uncommitted for the developer to review. Don't create, switch or merge branches.
-7. **Don't spend long on a stuck test.** After the first full pass you get at most 3 fix-and-rerun rounds in total (see Step 6), then you stop and report.
+7. **Follow the project's standards.** Every rule in the docs listed under `standards` in `.trestle.yml` applies to the code you write (see Step 3). The spec decides behavior; the standards decide how the code is written and where it goes. Never edit a standards doc.
+8. **Don't spend long on a stuck test.** After the first full pass you get at most 3 fix-and-rerun rounds in total (see Step 6), then you stop and report.
 
 ## Step 1: Project settings
 
@@ -36,7 +37,12 @@ Read `.trestle.yml` at the project root. Don't look for settings anywhere else.
 # Trestle project settings
 spec_dir: docs/specs          # where specs and test plans are saved
 id_prefixes:                  # extra ID prefixes on top of the defaults
-  DEV: development standard
+  A11Y: accessibility
+standards:                    # the project's rule docs (see the standards skill)
+  - file: docs/standards/development.md
+    prefix: DEV
+  - file: docs/standards/architecture.md
+    prefix: ARCH
 coverage_target: 80           # % of lines in new or changed code covered by tests
 test_command:                 # how to run tests, per level; {tests} is replaced by test files or names
   unit: ./gradlew testDebugUnitTest --tests {tests}
@@ -67,6 +73,8 @@ Check them in this order and stop at the first problem:
 
 Read the code around the feature: its structure, layers and naming, how similar features are built, and the libraries already in use. Build the feature the way the project builds things.
 
+Read the project's **standards** docs, listed under `standards` in `.trestle.yml`, if there are any: every rule that touches the code you will write (layers and which may call which, naming, errors, visibility, dependency injection, storage, comments). Where a standard and the existing code disagree, follow the standard, but don't fix existing code that breaks it (that is Step 4's "no unrelated cleanups"); note it for your report.
+
 Find every **Trestle stub** the tests rely on: search the production code for `Trestle stub`. Each one names the tests that need it. You must replace all of them.
 
 Find the project's other checks: lint, type checks or a compile step, and a formatting check, and a way to measure line coverage. Look in the build files, scripts, CI config and readme. Save the ones the project has in `.trestle.yml` under `check_command` and `coverage_command`, and tell the developer (delegated: note it). Don't add a check the project doesn't already have.
@@ -86,6 +94,7 @@ Work through the spec rule by rule, using the tests as your guide to what "done"
 - **Follow the spec's IDs.** Where the project's style allows comments, a short comment naming the spec ID helps people trace a rule to its code (`// VAL-AUTH-002`), but don't litter every line.
 - **Put new files where the project would.** Follow the layout of similar features and the names the spec and stubs use. Creating folders and files inside the feature's area is fine.
 - **Files outside the feature's area** (shared utilities, base classes, app-wide setup like dependency injection or navigation): change one only when the feature cannot work without it, keep the change as small as possible (add a parameter, register a screen, extract a function you need), and list it in your report.
+- **Follow the standards.** Where a rule decides how something is done (where a file goes, what a class is called, which layer handles an error), do it that way. If a hard rule ("must", "never" or a plain instruction) can't be followed without breaking the spec or a test, see "A rule you can't follow".
 - **No unrelated cleanups.** Don't rename, reformat or "improve" existing code the feature doesn't need, even if it's tempting.
 - **A dependency you need but don't have:** with the developer, ask, with the library, the version and why. Delegated, don't add it: build everything that doesn't need it, and report what you skipped and why.
 
@@ -117,8 +126,9 @@ Once the feature's tests pass:
 2. **Run the full test suite.** Compare with the starting state. A test that passed before and fails now is a regression: fix it (using your rounds). Never fix a regression by changing a test.
 3. **Run the checks** in `check_command`. Fix new problems in the code you wrote or changed. Where the project has an automatic formatter, you may run it on the files you changed, but not on the whole project.
 4. **Measure coverage** with `coverage_command`, if there is one, for the new and changed lines, and compare with `coverage_target`. You cannot write tests, so don't try to raise it; report it. Lines that no test reaches often mean code the spec didn't ask for: look at them, and remove behavior that isn't in the spec.
-5. **Check the stubs are gone.** Search for `Trestle stub` again. None of the feature's stubs may remain.
-6. **Prove no test changed.** Compare the test files with the starting state (with git: `git status` and `git diff --stat` on the test folders). If any test file changed, undo your change to it.
+5. **Check your change against the standards.** Read your diff against every hard rule ("must", "never" or a plain instruction) in the standards docs and fix what breaks one; fixes that need a rerun come out of the same 3 rounds. For a "prefer" rule you chose not to follow, note the reason for your report.
+6. **Check the stubs are gone.** Search for `Trestle stub` again. None of the feature's stubs may remain.
+7. **Prove no test changed.** Compare the test files with the starting state (with git: `git status` and `git diff --stat` on the test folders). If any test file changed, undo your change to it.
 
 ## A test that looks wrong
 
@@ -130,6 +140,15 @@ You may never edit a test, so when one seems wrong:
 
 Report each one with the test ID, the spec IDs, why you think it is wrong, and a suggested fix (to the test, the plan or the spec). With the developer, show them and offer to fix the test with the test-writing skill or the spec with the spec-writing skill, in a separate step after yours.
 
+## A rule you can't follow
+
+Sometimes a hard standard can't be followed: a test calls a function the rule says must be private, or the spec needs a call the architecture forbids. Never edit the standard, and never break the spec or a test to keep it.
+
+- With the developer: stop and ask, with the rule ID, where and why. If they approve an exception, add a short comment where it applies, `// Exception to ARCH-21: <why>`, and list it in your summary. If they don't, treat it like "A test that looks wrong".
+- Delegated: build what the spec and the tests need, add the same comment marked unapproved, `// Exception to ARCH-21 (needs approval): <why>`, and report it. Only the developer can approve it.
+
+An agent that thinks a rule itself is wrong says so in its report; the developer changes rules with the standards skill.
+
 ## Finishing
 
 Before you finish, check:
@@ -139,6 +158,7 @@ Before you finish, check:
 - the full suite has no new failures, or each is reported,
 - the checks show no new problems, or each is reported,
 - no test file and no test configuration changed,
+- no hard standard is broken, except for exceptions you marked and reported,
 - nothing is committed, and every file you changed outside the feature's area is in your list,
 - `.trestle.yml` has the check and coverage commands you used.
 
@@ -151,7 +171,7 @@ Delegated: return a short summary in this order, and nothing else:
 1. The spec and plan paths and statuses, and which tests you implemented for (all, or which ones).
 2. Result: the feature's tests passing and failing per level, and how many of the 3 fix rounds you used.
 3. Tests still failing, each with its test ID, error and reason: looks wrong (with spec IDs, why and a suggested fix), blocked (with the error), or out of rounds (with what you tried).
-4. The whole project: regressions in the full suite, new problems from the checks, and coverage of new and changed lines against the target (or "not measured" and why).
+4. The whole project: regressions in the full suite, new problems from the checks, standards exceptions (each with the rule ID, file and line, why, and whether the developer approved it), "prefer" rules not followed and why, and coverage of new and changed lines against the target (or "not measured" and why).
 5. Files created, existing files changed (marking any outside the feature's area, with why), stubs replaced, and confirmation that no test file changed.
 6. Work skipped, such as anything that needs a new dependency, with the library and why.
 7. Anything you assumed (missing settings, the test or check commands, where new files go).

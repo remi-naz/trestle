@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up Trestle in a project by looking at it once and proposing every setting in .trestle.yml (spec folder, ID prefixes, test commands per level, lint, type and format checks, coverage command and target, and branch or worktree), then writing only what the developer confirms. Running it again shows the current settings and changes only what the developer asks. Use when the developer wants to set up, configure, initialise or check Trestle for a project, or change its settings.
+description: Set up Trestle in a project by looking at it once and proposing every setting in .trestle.yml (spec folder, ID prefixes, standards docs, test commands per level, lint, type and format checks, coverage command and target, and branch or worktree), then writing only what the developer confirms. Running it again shows the current settings and changes only what the developer asks. Use when the developer wants to set up, configure, initialise or check Trestle for a project, or change its settings.
 ---
 
 # Setup
@@ -21,7 +21,11 @@ Trestle keeps its project settings in one file at the project root, `.trestle.ym
 # Trestle project settings. Edit any time, or run setup again.
 spec_dir: docs/specs          # where specs are saved
 id_prefixes:                  # extra ID prefixes on top of REQ, VAL, ERR, STATE, UI, PERF, SEC
-  DEV: development standard
+  A11Y: accessibility
+standards:                    # the project's rule docs, with their ID prefixes
+  - file: docs/standards/development.md
+    prefix: DEV
+    title: Development standards
 coverage_target: 80           # % of lines in new or changed code covered by tests
 test_command:                 # how to run tests, per level; {tests} is replaced by test files or names
   unit: ./gradlew testDebugUnitTest --tests {tests}
@@ -49,7 +53,9 @@ Find each value from the project itself. Note where each one came from, because 
 
 **`spec_dir`.** Look for existing Trestle specs (Markdown files with a `type:` and `area_code:` in their frontmatter) or a `docs/specs`, `specs` or `docs` folder. Suggest the folder that already holds specs, otherwise `docs/specs`.
 
-**`id_prefixes`.** Look in existing specs for ID prefixes beyond REQ, VAL, ERR, STATE, UI, PERF and SEC, and in the project's docs for numbered standards (such as `DEV-12`). Suggest any you find. If there are none, leave the field out; the spec-writing skill asks about prefixes when it writes the first spec.
+**`id_prefixes`.** Look in existing specs for ID prefixes beyond REQ, VAL, ERR, STATE, UI, PERF and SEC. Suggest any you find. If there are none, leave the field out; the spec-writing skill asks about prefixes when it writes the first spec.
+
+**`standards`.** Look for docs whose rules start with a bold ID (`**DEV-12**`, `**ARCH-03**`), at the root and in `docs/`, including agent instruction files. Suggest one entry per doc: its path, its prefix and a short title, plus `numbering: blocks` if its IDs are grouped by section. Don't change the docs. If the project has rule docs without IDs, or none, leave the field out and mention that the standards skill can write or import them.
 
 **`test_command`.** One command per test level the project has (`unit`, `integration`, `e2e`). Look at the build files, scripts (`package.json` scripts, `Makefile` targets, Gradle tasks), CI config (`.github/workflows`, `.gitlab-ci.yml` and similar) and the readme. Prefer the command CI runs. Where the runner can run chosen tests, add `{tests}` where the test files or names go (for example `npx vitest run {tests}`, `pytest {tests}`, `./gradlew testDebugUnitTest --tests {tests}`). A level the project has no tests or runner for is left out.
 

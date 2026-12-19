@@ -22,7 +22,7 @@ Work out which way you run from your situation: if you were handed a task by ano
 
 ## Step 1: Settings, spec and plan
 
-Read `.trestle.yml` at the project root (don't look for settings anywhere else) for `spec_dir`, `coverage_target`, `test_command`, `check_command` and `coverage_command`. If it is missing or has no `test_command`, look for the test command in the project's build files and readme; use it if exactly one fits and note it.
+Read `.trestle.yml` at the project root (don't look for settings anywhere else) for `spec_dir`, `coverage_target`, `test_command`, `check_command`, `coverage_command` and `standards`. If it is missing or has no `test_command`, look for the test command in the project's build files and readme; use it if exactly one fits and note it.
 
 Find the spec and its test plan:
 
@@ -68,6 +68,7 @@ For IDs the plan marks "checked by hand" (look and feel, performance on a real d
 - **Stubs:** search the production code for `Trestle stub`. Any left is a finding.
 - **Test files:** if the progress note has snapshots, compare each test file with its blob (with git: `git hash-object <file>`) and look for test files added or deleted since. Without a note, use git to list test files changed since the commit the run started from, if you can tell; otherwise say this couldn't be checked.
 - **Checks:** run the commands in `check_command` and note problems in the feature's files.
+- **Standards:** if `.trestle.yml` lists `standards` docs, read each one and check the feature's new and changed code, tests included, against every rule that applies to it (skip retired and moved rules). For each rule broken, note the rule ID, the file and line, and what breaks it. A broken hard rule ("must", "never", or a plain instruction) is a **standards failure**; a broken "prefer" rule is a **warning**, unless the change states a reason. A comment `// Exception to <ID>: <why>` at the place, or an exception listed in the progress note, is an **exception**: report it as approved if the progress note or the developer approved it, and as needing approval if it says `(needs approval)` or isn't recorded. Existing code the feature didn't touch is out of scope, even if it breaks a rule. If a rule seems wrong for this case, say so; never suggest editing the standard yourself.
 - **Coverage:** run `coverage_command` if there is one, and report line coverage of the new and changed code against `coverage_target`. Name the uncovered lines that matter (an uncovered branch is often behavior the spec didn't ask for, or a rule a test misses). If coverage can't be measured, say why.
 
 ## Verdicts
@@ -82,7 +83,7 @@ Give each spec ID one verdict:
 - **By hand:** checked by hand per the plan (say what to check).
 - **Not run:** its tests couldn't run here (say why).
 
-The feature **passes** only when every ID is verified or by hand, no stub remains, no test file changed, and there is no behavior the spec doesn't ask for. Coverage under the target is reported but doesn't fail the feature on its own.
+The feature **passes** only when every ID is verified or by hand, no stub remains, no test file changed, there is no behavior the spec doesn't ask for, and no hard standard is broken without an approved exception. Standards warnings are reported but don't fail the feature. Coverage under the target is reported but doesn't fail the feature on its own.
 
 ## Finishing
 
@@ -97,5 +98,6 @@ Delegated: return the report in this order, and nothing else:
 3. Rules the code doesn't follow and weak tests, each with the spec ID, file and line, and what's wrong.
 4. Behavior the spec doesn't ask for, each with the file and line and what it does.
 5. Tests: missing planned tests, tests not in the plan, and results per level (passing, failing, not run and why).
-6. Leftover stubs, changed test files (or "couldn't check" and why), new check problems, and coverage of new and changed lines against the target (or "not measured" and why).
-7. Anything you assumed (settings, commands, where the feature's code is).
+6. Standards: failures, exceptions (approved or needing approval) and warnings, each with the rule ID, file and line, and what's wrong (or "no standards docs").
+7. Leftover stubs, changed test files (or "couldn't check" and why), new check problems, and coverage of new and changed lines against the target (or "not measured" and why).
+8. Anything you assumed (settings, commands, where the feature's code is).

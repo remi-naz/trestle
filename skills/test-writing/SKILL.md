@@ -26,6 +26,7 @@ Work out which way you run from your situation: if you were handed a task by ano
 4. **Every test carries its IDs** in its name (see Step 4), so anyone can search the code for a test or spec ID.
 5. **Follow the project.** Use the project's test frameworks, fakes, folders and naming. Add a new test library only if the project has none for that level, and ask first (delegated: use the stack's most common one and note it).
 6. **Stay inside the test code.** Apart from stubs, write only in the project's test folders.
+7. **Follow the project's standards** (see Step 3). The plan decides what each test checks; the standards decide how tests and stubs are written.
 
 ## Step 1: Project settings
 
@@ -35,7 +36,12 @@ Read `.trestle.yml` at the project root. Don't look for settings anywhere else.
 # Trestle project settings
 spec_dir: docs/specs          # where specs and test plans are saved
 id_prefixes:                  # extra ID prefixes on top of the defaults
-  DEV: development standard
+  A11Y: accessibility
+standards:                    # the project's rule docs (see the standards skill)
+  - file: docs/standards/development.md
+    prefix: DEV
+  - file: docs/standards/architecture.md
+    prefix: ARCH
 coverage_target: 80           # % of lines in new or changed code covered by tests
 test_command:                 # how to run tests, per level; {tests} is replaced by test files or names
   unit: ./gradlew testDebugUnitTest --tests {tests}
@@ -78,6 +84,8 @@ Look at the project's build files and existing tests to learn:
 If the project has **no tests yet** for a level, use the stack's usual layout and framework. With the developer, show them the folder, file naming and command you plan to use, with an example, and confirm once. Delegated, use the stack's usual choice and note it.
 
 Save the commands in `.trestle.yml` under `test_command`, one per level the project has. Use `{tests}` where specific test files or names go, if the runner supports it. Tell the developer (delegated: note it). Later steps reuse these commands.
+
+Read the project's standards docs, listed under `standards` in `.trestle.yml` (skip this if there are none). Follow every rule that applies to test code (folders, file and test names, allowed fakes and libraries, style) and to the stubs you add (naming, visibility, where a declaration lives). Where the plan's ID-in-the-name rule and a naming standard both apply, keep both: the IDs lead, in the form the standard allows. If a planned test can't be written without breaking a hard rule ("must", "never" or a plain instruction), skip it and report it with the rule ID (see "Tests you can't write").
 
 Before writing anything, run the existing tests once (or the fastest level, for a big project) so you know which failures were there before you.
 

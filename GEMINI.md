@@ -3,6 +3,7 @@
 The Trestle extension adds skills for spec-driven, test-first development. Use them when the developer wants to:
 
 - set up Trestle or change its settings: `setup`
+- write, import, check or change the project's development standards and architecture rules: `standards`
 - write or change a spec: `spec-writing`
 - design tests from a spec: `test-design`
 - write the tests from an approved test plan: `test-writing`

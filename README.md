@@ -42,6 +42,8 @@ flowchart LR
 4. **Implementation.** Code until the tests pass. The implementer never edits a test, and `build-feature` proves it.
 5. **Verification.** A read-only check of the code and tests against every spec ID.
 
+Alongside specs, a project can keep its own **standards**: development standards, architecture rules or any other kind, each rule with an ID like `DEV-12` or `ARCH-03`. Trestle ships no opinions about how code should be written; it helps you write down your project's rules, and then every stage follows them and the verifier checks code against them.
+
 Knowledge lives in skills. The agents (`test-designer`, `test-writer`, `implementer`, `spec-verifier`) are thin wrappers that run a skill in its own context and report back.
 
 ## Commands
@@ -49,6 +51,7 @@ Knowledge lives in skills. The agents (`test-designer`, `test-writer`, `implemen
 | Command | What it does |
 |---|---|
 | `/trestle:setup` | Proposes every setting for the project and writes `.trestle.yml` |
+| `/trestle:standards` | Writes, imports, checks or changes your project's development standards and architecture rules |
 | `/trestle:spec-writing` | Writes or changes a spec with you |
 | `/trestle:test-design` | Turns a spec into a test plan |
 | `/trestle:test-writing` | Writes the tests from an approved plan |
@@ -68,6 +71,18 @@ In other agents the same skills are named without the `trestle:` prefix (see [Ot
 Looks at your build files, scripts, CI config and readme once, and proposes a value for every setting with where it found it, for example `unit: ./gradlew testDebugUnitTest --tests {tests}  # from .github/workflows/ci.yml`. You confirm or change each. It tries every command so a broken one shows up now, then writes `.trestle.yml`. It never changes your build files or installs anything. Run it again to review or change settings; `check` only shows and tests the current ones.
 
 Setup is optional: every other command fills in a missing setting the first time it needs one.
+
+### Writing your project's standards
+
+```
+/trestle:standards
+```
+
+Writes down the rules every change in your project must follow, each with a stable ID: development standards (`DEV-`: style, naming, errors, tests, git), architecture rules (`ARCH-`: layers, modules, data flow, dependency injection) and any other kind you want, such as `UI-` or `SEC-`. It reads your code first and suggests rules that match what the code already does, and writes only the rules you accept. Docs that already have IDs (`**DEV-12** Never commit secrets ...`) are used as they are; docs without IDs can be turned into rules with IDs, leaving the originals alone. IDs are never renumbered or reused, and a rule you drop is marked *(retired)* and kept.
+
+`/trestle:standards check docs/standards` reviews existing docs without changing them and reports what is wrong: duplicate or missing IDs, rules in the wrong numbering block, references to IDs that don't exist, rules that contradict each other (across docs too), repeats, vague or uncheckable wording, and rules naming files or libraries the project no longer has. Each problem comes with a suggested fix; say "fix all" or "fix 2 and 5" and it makes them one at a time. It can also search the code for places that break the hard rules.
+
+The docs are listed under `standards` in `.trestle.yml`. The test designer and test writer follow the testing rules, the implementer follows every rule, and the verifier fails a feature that breaks a "must" or "never" rule (a "prefer" rule is a warning). An exception needs your OK and is recorded with the rule ID. No agent ever edits a standards doc.
 
 ### Writing a spec
 
@@ -133,7 +148,15 @@ Trestle keeps its project settings in one file, `.trestle.yml`, at your project 
 ```yaml
 spec_dir: docs/specs          # where specs and test plans are saved
 id_prefixes:                  # extra ID prefixes on top of the defaults
-  DEV: development standard
+  A11Y: accessibility
+standards:                    # your project's rule docs (see /trestle:standards)
+  - file: docs/standards/development.md
+    prefix: DEV
+    title: Development standards
+  - file: ARCHITECTURE.md
+    prefix: ARCH
+    title: Architecture rules
+    numbering: blocks         # IDs grouped by section; default is sequential
 coverage_target: 80           # % of lines in new or changed code covered by tests
 test_command:                 # per level; {tests} is replaced by test files or names
   unit: ./gradlew testDebugUnitTest --tests {tests}
@@ -174,7 +197,7 @@ Every rule in a spec starts with an ID: `<PREFIX>-<AREA>-<NNN>`, for example `VA
 | `PERF` | Performance |
 | `SEC` | Security and privacy |
 
-Your project can add its own, like `DEV` for development standards, saved under `id_prefixes`. `AREA` is the spec's `area_code` (like `AUTH`), and numbers count up per prefix and area.
+Your project can add its own, like `A11Y` for accessibility, saved under `id_prefixes`. Project-wide rules such as `DEV-12` have no area code; they live in your [standards](#writing-your-projects-standards), not in specs. `AREA` is the spec's `area_code` (like `AUTH`), and numbers count up per prefix and area.
 
 An ID is never reused or renumbered. A dropped rule is struck through and marked `Removed in vX.Y`, so tests and code that cite it stay valid. Tests get their own IDs, `T-<AREA>-<NNN>`, and carry the spec IDs they cover in their names, so a search for `VAL-AUTH-002` finds the rule, its tests and the verifier's verdict.
 

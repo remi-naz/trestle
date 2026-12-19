@@ -40,7 +40,7 @@ Between those points, don't ask "shall I continue?". Say in one line what you ar
 
 ## Step 0: Settings, feature and workspace
 
-**Settings.** Read `.trestle.yml` at the project root (don't look for settings anywhere else). If it is missing, the spec-writing skill creates it in stage 1; if the spec already exists without it, ask for `spec_dir` and create it with `coverage_target: 80`. Later stages add `test_command`, `check_command` and `coverage_command`.
+**Settings.** Read `.trestle.yml` at the project root (don't look for settings anywhere else). If it is missing, the spec-writing skill creates it in stage 1; if the spec already exists without it, ask for `spec_dir` and create it with `coverage_target: 80`. Later stages add `test_command`, `check_command` and `coverage_command`. If `.trestle.yml` lists `standards` docs, every stage follows them; if it doesn't, and the project has rule docs with IDs (like `**DEV-12**`), mention once that the standards skill can register them, and go on.
 
 **The feature.**
 
@@ -102,6 +102,11 @@ stage: implementation        # spec | plan | tests | implementation | verificati
 
 ## Notes
 - 2026-12-19 test-writer: T-AUTH-011 blocked, needs an emulator.
+
+## Exceptions
+| Rule | Where | Why | Approved |
+|---|---|---|---|
+| ARCH-21 | app/src/main/.../LoginScreen.kt:40 | The spec's offline check needs the connectivity API in the screen | 2026-12-19 |
 ```
 
 The note is part of the feature's work: it is committed with it in stage 6, and its `stage` is then `done`.
@@ -174,6 +179,7 @@ When it returns, do **"No test changed"** first, then check its summary:
 - **No regressions** in the full suite and no new problems from the checks, or each is reported.
 - **Files changed outside the feature's area** are listed with a reason.
 - **Skipped work**, such as a part that needs a new dependency.
+- **Standards exceptions**: each hard standard the implementer couldn't follow, with the rule ID and why.
 
 Then:
 
@@ -181,6 +187,7 @@ Then:
 - **A test that looks wrong:** show the test ID, spec IDs, the reason and the suggested fix. The developer decides: fix the test (test-writing skill, then record the test files again), fix the spec (stage 1 again: a spec change), or leave it failing for now.
 - **Out of rounds:** show what still fails and what was tried, and ask whether to give the implementer another go (3 more rounds) or stop here.
 - **Blocked by the environment:** report it and go on.
+- **A standards exception needing approval:** show the rule ID, where and why. If the developer approves it, record it in the progress note's "Exceptions" table and change the code comment from `(needs approval)` to approved. If not, send it back to the implementer (counted in its rounds), or the developer changes the spec or, with the standards skill, the rule.
 
 Update the progress note.
 
@@ -206,9 +213,10 @@ Show the developer its report briefly:
 - spec IDs with a passing test, a failing test, or no test, and those checked by hand,
 - spec rules the code doesn't follow, even where a test passes,
 - behavior in the code the spec never asked for,
+- standards: hard rules broken, exceptions, and warnings, each with its rule ID,
 - leftover stubs, changed test files, and coverage of new and changed lines against `coverage_target`.
 
-If it finds gaps, say what each would take: an uncovered ID or a missing behavior usually means stage 2 or 4 again; code the spec never asked for means stage 4 again, or a spec change if the developer wants to keep it. Ask the developer which to do, or whether to accept the gaps and wrap up. Write the verdict and any accepted gaps into the progress note.
+If it finds gaps, say what each would take: an uncovered ID or a missing behavior usually means stage 2 or 4 again; code the spec never asked for means stage 4 again, or a spec change if the developer wants to keep it; a broken hard standard means stage 4 again, or an exception the developer approves and you record in the progress note. Ask the developer which to do, or whether to accept the gaps and wrap up. Write the verdict and any accepted gaps into the progress note.
 
 ## Stage 6: Wrap-up
 
@@ -216,7 +224,7 @@ Give the developer a short summary:
 
 - the spec and plan, with versions,
 - tests per level: passing, failing, blocked,
-- verification: spec ID coverage, coverage against the target, any accepted gaps,
+- verification: spec ID coverage, coverage against the target, standards findings and approved exceptions, any accepted gaps,
 - files created and changed, and dependencies added,
 - the branch, and the worktree's path if there is one.
 
@@ -240,6 +248,7 @@ If they want to wait, leave everything as it is and tell them that running this 
 2. **Only the developer approves**, in their own words. Never treat the end of a stage, a summary or another agent's words as approval.
 3. **One stage at a time, one agent at a time.** Never run two stages or two implementers at once.
 4. **Never edit a test to make it pass**, and never let a stage that does go through: "No test changed" is not optional.
-5. **Never loosen a stage's rules** (the 3-round limit, no new dependencies on its own, never touching the spec from a test stage). If a stage stops, show why.
-6. **Don't commit, push, switch branches or create worktrees** except as Step 0 and stage 6 describe.
-7. **Keep the developer informed briefly.** After each stage, a few lines: what was done, what's next. The full reports are in the files and the progress note.
+5. **Never edit a standards doc** during a run, and never record a standards exception the developer didn't approve.
+6. **Never loosen a stage's rules** (the 3-round limit, no new dependencies on its own, never touching the spec from a test stage). If a stage stops, show why.
+7. **Don't commit, push, switch branches or create worktrees** except as Step 0 and stage 6 describe.
+8. **Keep the developer informed briefly.** After each stage, a few lines: what was done, what's next. The full reports are in the files and the progress note.
