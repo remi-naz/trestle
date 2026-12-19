@@ -25,6 +25,7 @@ Work out which way you run from your situation: if you were handed a task by ano
 3. **Never edit the spec.** Report problems in it (see "Spec problems"). Only the spec-writing step changes a spec.
 4. **Stay stack-agnostic.** Describe behavior, setup and expected results in plain words. Name the test level and what to fake, not a test library, unless the project already uses one and naming it helps.
 5. **Write to the file as you go,** so nothing is lost if the session ends.
+6. **Follow the project's standards** about tests (see Step 3). The spec decides what is tested; the standards decide how.
 
 ## Step 1: Project settings
 
@@ -34,7 +35,12 @@ Read `.trestle.yml` at the project root. Don't look for settings anywhere else.
 # Trestle project settings
 spec_dir: docs/specs          # where specs and test plans are saved
 id_prefixes:                  # extra ID prefixes on top of the defaults
-  DEV: development standard
+  A11Y: accessibility
+standards:                    # the project's rule docs (see the standards skill)
+  - file: docs/standards/development.md
+    prefix: DEV
+  - file: docs/standards/architecture.md
+    prefix: ARCH
 coverage_target: 80           # % of lines in new or changed code covered by tests
 ```
 
@@ -61,7 +67,9 @@ Look at the project's existing tests and build files to learn, briefly:
 - which kinds of fakes the project already uses (hand-written fakes, a mocking library, an in-memory database, a test server),
 - naming patterns for test files and tests.
 
-This tells you which levels are practical. Write what you found in the plan's "Project test setup" section in a few lines. If the project has no tests yet, say so and plan with the levels the stack normally supports; the test-writing step sets them up.
+Then read the project's standards docs, listed under `standards` in `.trestle.yml` (skip this if there are none), and note every rule about tests: which levels to use for what, where tests live, how they are named, which fakes or libraries are allowed or banned, and what must always be tested (for example "every database schema change has a migration test"). Design the plan to follow them. A rule that requires a test the spec's IDs don't call for (a migration test, because the spec changes stored data) gets one, under the spec ID that causes it, with the rule ID in its Notes. If a rule can't be followed for a test, say why in that test's Notes, so the developer sees it when approving the plan.
+
+This tells you which levels are practical. Write what you found in the plan's "Project test setup" section in a few lines, including the standards rule IDs the plan follows. If the project has no tests yet, say so and plan with the levels the stack normally supports; the test-writing step sets them up.
 
 ## Step 4: Check the spec
 

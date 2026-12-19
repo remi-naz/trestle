@@ -395,6 +395,49 @@ Answers given 2026-12-19. The user accepted all of Claude's suggested defaults f
 - **Answer:** No.
 - **Date:** 2026-12-19
 
+## Standards skill
+
+Asked 2026-12-19, after Phase 6. The idea, agreed with the user: Trestle ships the process for writing a project's development standards and architecture rules, never the opinions, so it stays stack-agnostic. The user accepted all of Claude's suggested defaults. BareMinimum's CLAUDE.md, ARCHITECTURE.md, DEVELOPMENT_STANDARDS.md and UI_STANDARDS.md were the reference for what such docs look like.
+
+### D-073 Name
+- **Question:** What is the skill called?
+- **Answer:** `standards`, invoked as `/trestle:standards`.
+- **Date:** 2026-12-19
+
+### D-074 Kinds of rules
+- **Question:** Which kinds of rule docs does it handle?
+- **Answer:** Development standards (`DEV-`) and architecture rules (`ARCH-`) by default, plus any other kind with its own prefix (for example `UI-`, `SEC-`, `AGENT-`). A standards prefix may match a spec ID prefix, because spec IDs always carry an area code (`UI-06` against `UI-AUTH-001`). `DEV` is no longer offered as a spec ID prefix example.
+- **Date:** 2026-12-19
+
+### D-075 Where they live
+- **Question:** Where are the docs, and how does Trestle find them?
+- **Answer:** A `standards:` list in `.trestle.yml`, each entry with `file`, `prefix`, `title` and optional `numbering` (`sequential` by default, or `blocks`). New docs default to `docs/standards/development.md` and `docs/standards/architecture.md`; existing docs stay where they are. `setup` proposes entries for rule docs it finds with IDs.
+- **Date:** 2026-12-19
+
+### D-076 Existing docs
+- **Question:** Can existing docs be imported?
+- **Answer:** Docs that already have IDs are used as they are, with no rewrite; problems (duplicate IDs, mixed prefixes) are reported and fixed only with the developer's OK. Docs without IDs: Trestle proposes the rules it would write, the developer picks, and they go into a new ID'd doc; the original is left alone unless the developer asks.
+- **Date:** 2026-12-19
+
+### D-077 Rule format
+- **Question:** What format do rules follow?
+- **Answer:** BareMinimum's conventions: each rule starts its paragraph with a bold ID, prefix plus a number padded to at least two digits; IDs are never renumbered or reused; retired rules are kept and marked *(retired)*, moved rules leave a *(moved)* pointer; a change of meaning retires the old rule and adds a new one. "Must" and "never" are hard rules, and so is a rule written as a plain instruction or fact (found when checking BareMinimum, where most rules are written that way); "prefer" means follow it unless a reason is stated. In-between words ("should", "where possible") are flagged. Rules must be checkable from a diff. Template in `skills/standards/templates/standards.md`.
+- **Date:** 2026-12-19
+
+### D-078 Strictness
+- **Question:** How strictly do Trestle's agents enforce the rules?
+- **Answer:** A broken "must" or "never" rule fails verification, and the implementer checks its diff against the hard rules and fixes them within its existing 3 rounds. A broken "prefer" rule without a stated reason is a warning only. An exception needs the developer's OK: it is marked in the code with `Exception to <ID>: <why>` (with `(needs approval)` until approved) and `build-feature` records approved ones in the progress note's "Exceptions" table. Existing code the feature didn't touch is out of scope.
+- **Date:** 2026-12-19
+
+### D-079 Who reads them
+- **Question:** Which agents read the standards?
+- **Answer:** All four. The test designer and test writer follow the rules about tests (levels, folders, names, allowed fakes, required tests) and the test writer's stubs follow the code rules; the implementer follows every rule; the verifier checks new and changed code against every rule and cites the ID of each one broken. The spec writer reads them only to flag a spec that can't be built without breaking one. No agent ever edits a standards doc; an agent that thinks a rule is wrong says so in its report.
+- **Date:** 2026-12-19
+### D-080 Checking existing standards
+- **Question:** (Asked by the user after the first build.) Can it verify existing standards?
+- **Answer:** Yes, a `check` mode. The developer names files or folders (or none, meaning the `standards` list). It reads every rule and reports, without changing anything: ID problems, numbering, retired and moved markers, broken references, contradictions within and across docs (agent instruction files included), repeats, missing or in-between strength words, rules that can't be checked from a diff, rules naming things the project no longer has, and a missing "how to read" section. Each problem has a suggested fix. The developer then asks for fixes ("fix all", "fix 2 and 5"), made one at a time as in "Changing rules", never by renumbering. It can also search the code for places that break the hard rules, on request.
+- **Date:** 2026-12-19
+
 ## Platform facts checked (2026-12-19, code.claude.com/docs)
 - Only `name` is required in `plugin.json`. `version` pins users until bumped.
 - Plugin names may not start with `claude-`, `anthropic-` or `cc-plugin-`. `trestle` is clear.
