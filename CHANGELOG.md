@@ -1,8 +1,10 @@
 # Changelog
 
-All notable changes to Trestle. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). Trestle stays below 1.0.0 until it has been used end to end on a real project.
+All notable changes to Trestle. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). From 1.0.0 on, every release comes in its own pull request that bumps the version and updates these docs.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-19
+
+First stable release. From here on, breaking changes to skills, agents or `.trestle.yml` need a new major version.
 
 ### Added
 - `standards` skill: writes, imports, checks or changes a project's own development standards, architecture rules and any other kind of rule, each with a stable ID like `DEV-12`, registered under `standards` in `.trestle.yml`. Trestle ships no rules of its own. `check` reviews existing docs read-only, reports problems with suggested fixes, and fixes them on request.
@@ -12,6 +14,7 @@ All notable changes to Trestle. The format follows [Keep a Changelog](https://ke
 - The test designer, test writer and implementer follow the project's standards, and the verifier checks new and changed code against them: a broken "must" or "never" rule fails the feature unless you approve an exception, which `build-feature` records in the progress note.
 - `setup` proposes `standards` entries for rule docs it finds with IDs.
 - `build-feature` pushes the feature branch after its final commit (on the same OK), never the main branch.
+- Version 1.0.0 in every manifest (Claude Code, Codex, Gemini CLI).
 
 ### Fixed
 - `workspace: worktree` now branches from the latest main branch instead of the current commit.
@@ -60,4 +63,5 @@ All notable changes to Trestle. The format follows [Keep a Changelog](https://ke
 - `spec-writing` skill with templates for feature flow, screen flow, API endpoint, data model and design system.
 - `.trestle.yml` project settings file.
 
+[1.0.0]: https://github.com/remi-naz/trestle/releases/tag/v1.0.0
 [0.6.0]: https://github.com/remi-naz/trestle/releases/tag/v0.6.0

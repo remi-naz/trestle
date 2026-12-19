@@ -4,7 +4,7 @@ Spec-driven, test-first development for coding agents, built for [Claude Code](h
 
 Trestle helps you build software in a fixed order: write a detailed spec where every rule has a stable ID (like `REQ-AUTH-003`), design the tests from that spec, write tests that fail for the right reason, then implement until they pass without touching the tests. A verifier checks the result against every rule. It works with any language or stack.
 
-> **Status:** 0.6.0, ready to try. It reaches 1.0.0 after a full run on a real project. See the [changelog](CHANGELOG.md).
+> **Status:** 1.0.0, the first stable release. See the [changelog](CHANGELOG.md).
 
 ## Quick start
 
@@ -237,7 +237,7 @@ Without Claude Code's agents, `build-feature` runs each stage's skill in your se
 
 ## Releases
 
-Trestle uses [semantic versioning](https://semver.org) and records every release in [`CHANGELOG.md`](CHANGELOG.md). Each release is tagged `vX.Y.Z`, and the plugin-basket marketplace points at the latest tag, so installs change only on a release. To update in Claude Code, run `/plugin marketplace update plugin-basket`.
+Trestle uses [semantic versioning](https://semver.org) and records every release in [`CHANGELOG.md`](CHANGELOG.md). Each release is tagged `vX.Y.Z`, and the plugin-basket marketplace points at the latest tag, so installs change only on a release. Each release is its own pull request that bumps the version in every manifest and updates the changelog and docs. To update in Claude Code, run `/plugin marketplace update plugin-basket`.
 
 ## License
 

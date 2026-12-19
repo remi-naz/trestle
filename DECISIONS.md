@@ -367,6 +367,7 @@ Answers given 2026-12-19. The user accepted all of Claude's suggested defaults f
 - **Question:** Semver? A CHANGELOG?
 - **Answer:** Semantic versions with a `CHANGELOG.md` (Keep a Changelog style). This release is 0.6.0. It becomes 1.0.0 only after one full real run on BareMinimum or Oar, which is part of the definition of done and hasn't happened yet. Each release gets a git tag `vX.Y.Z`. The version is kept the same in every manifest (Claude Code, Codex, Gemini CLI).
 - **Date:** 2026-12-19
+- **Changed 2026-12-19:** The user chose to release 1.0.0 now, after all six phases, the standards skill (D-073 to D-080) and the Claude Code hooks (D-081) were merged. A real run on BareMinimum (browsing other dates on the Today screen) went from spec to verified code before the release, and the Trestle fixes it found (D-083) are part of 1.0.0. See D-082.
 
 ### D-067 CI
 - **Question:** Add a GitHub Actions workflow that runs `claude plugin validate --strict`?
@@ -453,6 +454,12 @@ Asked 2026-12-19, after Phase 6. The idea, agreed with the user: Trestle ships t
   5. **Guard plans, approvals and progress notes** (same PreToolUse hook as 3, added at the user's request). An approved test plan is guarded like an approved spec. Any agent is denied edits to a spec or a `*.trestle-run.md` progress note, and setting a test plan to `approved`: only the developer approves, in their own session.
   6. **Git guard** (PreToolUse on Bash, in a Trestle project). Any `git push` that reaches `main`, `master` or the remote's default branch (by refspec, `HEAD` or no refspec while on it, `--all`, `--mirror`) is denied, in every session. Trestle's agents (`trestle:*`) are denied `git commit`, `push`, `checkout`, `switch`, `reset`, `stash`, `worktree`, `rebase`, `merge`, `branch`, `tag`, `cherry-pick`, `revert`, `am` and `pull`. The user asked for pushes to the new feature branch, never main, so build-feature now pushes it after its commit (D-063 changed).
 - **How it is packaged:** `hooks/claude-code.json`, named by `"hooks"` in `.claude-plugin/plugin.json`, not the default `hooks/hooks.json`, because Codex loads a plugin's `hooks/hooks.json` by default (and plugins with hooks can't be listed in its public directory). Plugin agents ignore `hooks` in their frontmatter, so the hooks can't live there. One script, `hooks/trestle_hooks.py` (Python 3 standard library, macOS and Linux), started by `hooks/run.sh`, which does nothing without `python3`. Every hook fails open: unreadable input or files let the action through. Paths come from `.trestle.yml`, found by walking up from the edited file, so worktree runs work too.
+
+## Releases
+
+### D-082 Release process from 1.0.0
+- **Question:** How are versions bumped once Trestle is stable?
+- **Answer:** Before 1.0.0 each phase could bump the version in its own pull request. From 1.0.0 on, a version bump is its own release pull request: it sets the same version in every manifest, adds the CHANGELOG entry and updates every doc that names the version (README, DECISIONS.md). Semantic versioning: a breaking change to a skill's behavior, an agent or a `.trestle.yml` field is a major release, new features are minor, fixes are patch. Tags and the plugin-basket pin (D-071) are done only when the user asks.
 - **Date:** 2026-12-19
 
 ## Fixes from the first real run
