@@ -209,6 +209,55 @@ Answers given 2026-12-19. The user accepted all of Claude's suggested defaults f
 - **Answer:** A thin Claude Code agent, `agents/test-designer.md`: model opus, tools Read, Grep, Glob, Write, Edit (no shell), preloading the `trestle:test-design` skill. It is only for an existing spec, since subagents can't ask the developer questions; it puts questions and spec problems in the plan and returns a fixed five-part summary.
 - **Date:** 2026-12-19
 
+## Phase 3: test writer
+
+Answers given 2026-12-19. The user accepted all of Claude's suggested defaults for questions 34 to 39.
+
+### D-039 Test file location and naming
+- **Question:** Where do test files go and how are they named? Co-located, a separate tree, or detected per project?
+- **Answer:** Follow the project's existing layout and naming. If the project has no tests yet, use the stack's usual layout (for example `app/src/test/...` mirroring the code's package on Android) and confirm it with the developer once.
+- **Date:** 2026-12-19
+
+### D-040 Test command is saved in settings
+- **Question:** (Follows from D-039 and D-018.) Where is the command that runs the tests kept?
+- **Answer:** In `.trestle.yml` as `test_command`, found from the project or asked once, so later steps (implementer, verifier) reuse it. One command per test level the project has (`unit`, `integration`, `e2e`); a command may hold `{tests}` where specific test files or names go.
+- **Date:** 2026-12-19
+
+### D-041 Spec IDs in tests
+- **Question:** How should spec IDs appear in tests: name, comment, tag?
+- **Answer:** The test ID and the spec IDs go in the test's name or display name, like `` `T-AUTH-004 VAL-AUTH-002 rejects a password shorter than 8 characters` ``. Where a language can't hold them in a name, a comment line goes directly above the test.
+- **Date:** 2026-12-19
+
+### D-042 Shared helpers
+- **Question:** Should the test writer create shared fixtures, factories and helpers, or only test files?
+- **Answer:** It may create them, but only in the test folders, only when two or more tests need one, and only if the project has none it can reuse.
+- **Date:** 2026-12-19
+
+### D-043 Failing for the right reason, and stubs
+- **Question:** What counts as failing for the right reason? How do compiled languages get tests to compile?
+- **Answer:** In compiled languages the test writer adds the smallest possible stubs to the production code: names and signatures only, with a body that throws "not implemented" and a `Trestle stub: T-<AREA>-NNN` marker, listed in its report for the implementer. Right reasons: an assertion failure, or the stub's "not implemented" error. Wrong reasons: a compile error, a missing import, a crash in setup, or a test that never runs.
+- **Date:** 2026-12-19
+
+### D-044 Batches
+- **Question:** Write all tests in one go, or in batches by level?
+- **Answer:** In batches by level within one run: unit tests first and run them, then integration, then e2e. It does not stop between batches to wait for the developer.
+- **Date:** 2026-12-19
+
+### D-045 Impossible or wrong tests in the plan
+- **Question:** If a planned test seems impossible or wrong: stop and ask, skip and report, or adjust the plan?
+- **Answer:** Skip that test, keep going, and report it with the reason and a suggested fix to the plan. The test writer never edits the plan or the spec.
+- **Date:** 2026-12-19
+
+### D-046 Only from an approved plan
+- **Question:** (Claude's suggestion, accepted with the defaults.) Can tests be written from a draft plan?
+- **Answer:** Only from an approved test plan. In the developer's own session, the developer can tell it to go ahead on a draft; delegated, it stops.
+- **Date:** 2026-12-19
+
+### D-047 Agent shape
+- **Question:** (Follows from D-005, D-006 and D-028.) How is the test writer agent built?
+- **Answer:** A thin Claude Code agent, `agents/test-writer.md`: model sonnet, tools Read, Grep, Glob, Write, Edit and Bash (it must run the tests), preloading the `trestle:test-writing` skill. It cannot ask the developer, so it uses the project's layout or the stack's usual one, notes its assumptions, and returns a fixed summary.
+- **Date:** 2026-12-19
+
 ## Platform facts checked (2026-12-19, code.claude.com/docs)
 - Only `name` is required in `plugin.json`. `version` pins users until bumped.
 - Plugin names may not start with `claude-`, `anthropic-` or `cc-plugin-`. `trestle` is clear.
