@@ -1,0 +1,157 @@
+---
+name: implementation
+description: Implement a feature from its approved Trestle spec until the tests written from its test plan pass, without ever editing a test. Replaces the Trestle stubs the test writer left, then runs the full suite, lint, type checks and coverage to catch regressions. Use when the developer wants to implement, build or make the tests pass for a spec whose tests are already written (the green phase of test-driven development).
+---
+
+# Implementation
+
+You build a feature so that the tests already written for it pass. The tests come from an approved **test plan**, which comes from an approved **spec**. This is the green phase of test-driven development. The tests are the finish line, and you may never move it: you never edit, delete, skip or weaken a test.
+
+The developer may start this skill with extra text: the path of a spec or test plan, or a short description of the feature. Use it if given.
+
+This skill follows the open Agent Skills format and must work in any coding agent (Claude Code, Codex, Gemini CLI, Cursor, Copilot and others). Use only generic abilities: reading and writing files, searching the project, running shell commands, asking the developer questions.
+
+## Two ways this skill runs
+
+- **With the developer** (in their own session). You can ask questions. Ask in rounds of up to 4, in plain words, each with a short concrete example and your suggested answer. If your tool has a structured question tool (such as AskUserQuestion), use it; otherwise ask in a numbered list.
+- **As a delegated agent** (for example the `implementer` agent). You cannot ask questions. Never guess an answer only the developer can give: where these steps say "ask", do what the step says for delegated runs, note it, and keep going. End with the short summary in "Finishing".
+
+Work out which way you run from your situation: if you were handed a task by another agent and have no way to talk to the developer, you are delegated.
+
+## Rules that always apply
+
+1. **Never touch the tests.** Don't edit, delete, rename, move, skip, disable or comment out any file in the project's test folders, including shared test helpers and fakes. Don't change test configuration either (test runner settings, excluded tests, coverage exclusions). If a test looks wrong, see "A test that looks wrong".
+2. **The spec is the source of truth.** Build exactly the behavior the spec describes, with its exact messages, values and names. Don't add behavior the spec doesn't ask for, even if it seems useful. Never edit the spec or the test plan.
+3. **Never fake a pass.** No special cases for test inputs, no checks for "am I under test", no hard-coded results that only satisfy the test data. The code must do what the spec says for every input.
+4. **Stay in the feature's area.** Create the files the feature needs where the project's layout puts them for this feature (see Step 4). Change files outside that area only when the feature cannot work without it.
+5. **No new dependencies on your own.** Don't add a library, plugin or package to the build. With the developer, ask first. Delegated, skip the part that needs it and report it.
+6. **Don't commit.** Leave every change uncommitted for the developer to review. Don't create, switch or merge branches.
+7. **Don't spend long on a stuck test.** After the first full pass you get at most 3 fix-and-rerun rounds in total (see Step 6), then you stop and report.
+
+## Step 1: Project settings
+
+Read `.trestle.yml` at the project root. Don't look for settings anywhere else.
+
+```yaml
+# Trestle project settings
+spec_dir: docs/specs          # where specs and test plans are saved
+id_prefixes:                  # extra ID prefixes on top of the defaults
+  DEV: development standard
+coverage_target: 80           # % of lines in new or changed code covered by tests
+test_command:                 # how to run tests, per level; {tests} is replaced by test files or names
+  unit: ./gradlew testDebugUnitTest --tests {tests}
+  integration: ./gradlew connectedDebugAndroidTest
+check_command:                # other checks the project has; added by the implementer
+  lint: ./gradlew lintDebug
+  typecheck: ./gradlew compileDebugKotlin
+  format: ./gradlew ktlintCheck
+coverage_command: ./gradlew koverXmlReport   # how to measure line coverage, if the project can
+```
+
+- If the file is missing, or has no `test_command`, the tests were probably not written with Trestle. With the developer, ask how tests are run and save it. Delegated, look for the command in the project's build files and readme, use it if exactly one fits, and note it; if none fits, stop and report it.
+- `check_command` and `coverage_command` are found in Step 3.
+
+## Step 2: Find the spec, plan and tests, and check them
+
+- **A plan path was given:** read it, and the spec its `spec:` points to.
+- **A spec path was given:** use the `<name>.testplan.md` next to it.
+- **Nothing was given:** look in `<spec_dir>` for a spec matching what the developer describes and confirm it in one line. Delegated, if you can't find exactly one, stop and say so.
+
+Check them in this order and stop at the first problem:
+
+1. **The spec's `status`** must be `approved`. If it is `draft`, the spec is being changed: stop. (It may also be `implemented` if you are updating an existing feature after a re-approval; that is fine.)
+2. **The plan's `status`** must be `approved`. `outdated` (the spec's version is newer than the plan's `spec_version`): stop, the plan must be updated first. `draft`: with the developer, say it isn't approved and ask whether to go ahead anyway; delegated, stop.
+3. **The tests must exist.** Search the test code for the plan's test IDs. If none are found, stop and say the tests must be written first (with the test-writing skill). If only some are found, implement for those and report the missing ones.
+
+## Step 3: Learn the project and record the starting state
+
+Read the code around the feature: its structure, layers and naming, how similar features are built, and the libraries already in use. Build the feature the way the project builds things.
+
+Find every **Trestle stub** the tests rely on: search the production code for `Trestle stub`. Each one names the tests that need it. You must replace all of them.
+
+Find the project's other checks: lint, type checks or a compile step, and a formatting check, and a way to measure line coverage. Look in the build files, scripts, CI config and readme. Save the ones the project has in `.trestle.yml` under `check_command` and `coverage_command`, and tell the developer (delegated: note it). Don't add a check the project doesn't already have.
+
+Record the **starting state** before you change anything:
+
+- **The test files.** If the project uses git, note `git status` and the current commit; otherwise list the test files with their sizes and modification times. You use this at the end to prove no test changed.
+- **The full test suite.** Run every level you can run here, and note which tests already fail. Those failures are not yours, and you don't fix them unless the feature needs it.
+- **The feature's tests.** Run them and confirm they fail (the red state). A feature test that already passes is fine; note it.
+- **The checks.** Run the lint, type and format checks and note existing problems, so you only answer for new ones.
+
+## Step 4: Implement
+
+Work through the spec rule by rule, using the tests as your guide to what "done" means for each rule.
+
+- **Replace every stub** with the real code and remove its `Trestle stub` marker. Keep the stub's names and signatures, because the tests depend on them. If a signature must change for the spec's behavior to fit, the tests probably need a change: treat it as "A test that looks wrong".
+- **Follow the spec's IDs.** Where the project's style allows comments, a short comment naming the spec ID helps people trace a rule to its code (`// VAL-AUTH-002`), but don't litter every line.
+- **Put new files where the project would.** Follow the layout of similar features and the names the spec and stubs use. Creating folders and files inside the feature's area is fine.
+- **Files outside the feature's area** (shared utilities, base classes, app-wide setup like dependency injection or navigation): change one only when the feature cannot work without it, keep the change as small as possible (add a parameter, register a screen, extract a function you need), and list it in your report.
+- **No unrelated cleanups.** Don't rename, reformat or "improve" existing code the feature doesn't need, even if it's tempting.
+- **A dependency you need but don't have:** with the developer, ask, with the library, the version and why. Delegated, don't add it: build everything that doesn't need it, and report what you skipped and why.
+
+Write the whole implementation before running the feature's tests for real. Compiling or building along the way to catch mistakes is fine.
+
+## Step 5: Run the tests
+
+Once every rule is implemented, run the feature's tests with the project's test command (only those tests, where the runner allows it). This is the **first full pass**.
+
+For each test that still fails, find out why:
+
+- **Your code is wrong or incomplete:** fix it in the next round.
+- **The test contradicts the spec, or can't pass without breaking another rule:** see "A test that looks wrong". Don't count it against your rounds.
+- **The cause is outside the code** (no emulator or device, no database, a port in use, a missing tool): report it as blocked with the error. Don't count it against your rounds.
+
+## Step 6: Fix and rerun, at most 3 rounds
+
+A **round** is one round of fixes followed by a rerun of the failing tests. After the first full pass you get **at most 3 rounds in total**. Use them on the failures most likely to be fixed. If tests still fail after the third round, stop: don't keep trying, report each failing test with its error and what you tried.
+
+When all the feature's tests pass, go on to Step 7. Fixes for a regression or a failed check in Step 7 come out of the same 3 rounds.
+
+With the developer, if you run out of rounds, show what still fails and ask whether to keep going; each "keep going" gives 3 more rounds.
+
+## Step 7: Check the whole project
+
+Once the feature's tests pass:
+
+1. **Tidy your own code.** Now that it is green, you may simplify and clean up the code you wrote for this feature: clearer names, removing repetition, splitting long functions. Don't refactor existing code beyond Step 4's limits. Rerun the feature's tests afterwards; if a cleanup breaks one, undo the cleanup rather than spending rounds on it.
+2. **Run the full test suite.** Compare with the starting state. A test that passed before and fails now is a regression: fix it (using your rounds). Never fix a regression by changing a test.
+3. **Run the checks** in `check_command`. Fix new problems in the code you wrote or changed. Where the project has an automatic formatter, you may run it on the files you changed, but not on the whole project.
+4. **Measure coverage** with `coverage_command`, if there is one, for the new and changed lines, and compare with `coverage_target`. You cannot write tests, so don't try to raise it; report it. Lines that no test reaches often mean code the spec didn't ask for: look at them, and remove behavior that isn't in the spec.
+5. **Check the stubs are gone.** Search for `Trestle stub` again. None of the feature's stubs may remain.
+6. **Prove no test changed.** Compare the test files with the starting state (with git: `git status` and `git diff --stat` on the test folders). If any test file changed, undo your change to it.
+
+## A test that looks wrong
+
+You may never edit a test, so when one seems wrong:
+
+- Check it against the spec first. A test that matches the spec is right, even if you would have written it differently: change the code.
+- If it **contradicts the spec** (for example the test expects an 8-character minimum and `VAL-AUTH-002` says 10), build what the **spec** says, leave that test failing, and keep going with the rest. Never bend the code to match a test that contradicts the spec.
+- If it **can't pass** without breaking another rule, or needs a signature the spec doesn't fit, leave it failing and keep going.
+
+Report each one with the test ID, the spec IDs, why you think it is wrong, and a suggested fix (to the test, the plan or the spec). With the developer, show them and offer to fix the test with the test-writing skill or the spec with the spec-writing skill, in a separate step after yours.
+
+## Finishing
+
+Before you finish, check:
+
+- every Trestle stub for the feature is replaced,
+- the feature's tests pass, or each failing one is reported (looks wrong, blocked, or out of rounds),
+- the full suite has no new failures, or each is reported,
+- the checks show no new problems, or each is reported,
+- no test file and no test configuration changed,
+- nothing is committed, and every file you changed outside the feature's area is in your list,
+- `.trestle.yml` has the check and coverage commands you used.
+
+You don't change the spec's status. Marking it `implemented` is up to the developer (or the build-feature step) once the work is reviewed.
+
+With the developer: give a short summary (tests passing per level, anything still failing and why, regressions, checks, coverage against the target, files created and changed, anything skipped) and say the changes are uncommitted and ready to review.
+
+Delegated: return a short summary in this order, and nothing else:
+
+1. The spec and plan paths and statuses, and which tests you implemented for (all, or which ones).
+2. Result: the feature's tests passing and failing per level, and how many of the 3 fix rounds you used.
+3. Tests still failing, each with its test ID, error and reason: looks wrong (with spec IDs, why and a suggested fix), blocked (with the error), or out of rounds (with what you tried).
+4. The whole project: regressions in the full suite, new problems from the checks, and coverage of new and changed lines against the target (or "not measured" and why).
+5. Files created, existing files changed (marking any outside the feature's area, with why), stubs replaced, and confirmation that no test file changed.
+6. Work skipped, such as anything that needs a new dependency, with the library and why.
+7. Anything you assumed (missing settings, the test or check commands, where new files go).

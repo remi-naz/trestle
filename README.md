@@ -4,7 +4,7 @@ Spec-driven, test-first development for [Claude Code](https://code.claude.com).
 
 Trestle helps you build software in a fixed order: write a detailed spec where every rule has a stable ID (like `REQ-AUTH-003`), design the tests from that spec, write tests that fail for the right reason, then implement until they pass without touching the tests. It works with any language or stack. The skills use the open [Agent Skills](https://agentskills.io) format, so they are meant to work in other coding agents too (Codex, Gemini CLI, Cursor and more); Claude Code is supported first.
 
-> **Status:** early development. The spec writer, test designer and test writer are ready to try; the rest is not built yet.
+> **Status:** early development. The spec writer, test designer, test writer and implementer are ready to try; the rest is not built yet.
 
 ## Install
 
@@ -30,6 +30,9 @@ id_prefixes:
 coverage_target: 80   # % of lines in new or changed code
 test_command:         # added by the test writer; {tests} is replaced by test files or names
   unit: ./gradlew testDebugUnitTest --tests {tests}
+check_command:        # added by the implementer: the project's other checks
+  lint: ./gradlew lintDebug
+coverage_command: ./gradlew koverXmlReport
 ```
 
 Templates: feature flow, screen/navigation flow, API endpoint, data model, design system. Every rule gets an ID like `REQ-AUTH-003` (prefixes REQ, VAL, ERR, STATE, UI, PERF, SEC, plus any your project adds).
@@ -53,6 +56,16 @@ Run it in your session to answer its questions as it goes, or hand an existing s
 Turns an approved test plan into real test code, in your project's own frameworks, folders and naming. Every test is named with its test ID and the spec IDs it covers, like `T-AUTH-004 VAL-AUTH-002 rejects a password shorter than 8 characters`, so you can search for any rule. Tests are written in batches (unit, then integration, then end-to-end), run, and fixed until each one fails for the right reason: a failed assertion or a "not implemented" stub, never a compile error or a crash in setup. In compiled languages it adds only the smallest stubs the tests need, marked `Trestle stub`, for the implementer to replace. A planned test it can't write is skipped and reported with a suggested fix; the plan and spec are never edited.
 
 Run it in your session, or hand an approved plan to the `trestle:test-writer` agent, which returns the red state, skipped tests and stubs.
+
+## Implementing the feature
+
+```
+/trestle:implementation docs/specs/auth/login.md
+```
+
+Builds the feature from its approved spec until the tests pass, and never edits, skips or weakens a test. It replaces every `Trestle stub`, builds exactly what the spec says (no extra behavior, no special cases for test data), and follows your project's layout. After its first full pass it gets at most 3 fix-and-rerun rounds, then stops and reports what still fails. A test that contradicts the spec is left failing and reported with a suggested fix. At the end it runs the full test suite, your lint, type and format checks, and line coverage against `coverage_target`, and checks that no test file changed. It never adds a dependency without asking, keeps changes outside the feature's area small and listed, and leaves everything uncommitted for you to review.
+
+Run it in your session, or hand the spec to the `trestle:implementer` agent, which returns what passes, what still fails and why, and every file it changed.
 
 ## Planned components
 
