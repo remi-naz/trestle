@@ -2,7 +2,9 @@
 
 All notable changes to Trestle. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). From 1.0.0 on, every release comes in its own pull request that bumps the version and updates these docs.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-25
+
+Optional technical specs, and tests that fail on behavior rather than on stubs that throw. Existing projects and specs keep working unchanged.
 
 ### Added
 - `tech-spec-writing` skill: writes an optional technical spec with you, one per platform, saved next to the spec as `<name>.<platform>.tech.md`. It settles code structure before the tests are written (for Android, for example: the ViewModel's state, actions and events, repository interfaces, tables, DAOs, migrations, preferences, navigation, dependency injection and file locations). Every part has a `TECH-<AREA>-NNN` ID.
@@ -78,5 +80,6 @@ First stable release. From here on, breaking changes to skills, agents or `.tres
 - `spec-writing` skill with templates for feature flow, screen flow, API endpoint, data model and design system.
 - `.trestle.yml` project settings file.
 
+[1.1.0]: https://github.com/remi-naz/trestle/releases/tag/v1.1.0
 [1.0.0]: https://github.com/remi-naz/trestle/releases/tag/v1.0.0
 [0.6.0]: https://github.com/remi-naz/trestle/releases/tag/v0.6.0
