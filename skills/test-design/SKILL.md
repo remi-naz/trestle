@@ -59,6 +59,8 @@ Check the spec's `status`:
 - `draft`: you may design the plan, but it stays `draft` until the spec is approved. Say so in the plan and in your summary.
 - `deprecated`: stop and tell the developer.
 
+Then look next to the spec for **tech specs** (`<name>.<platform>.tech.md`, one per platform the feature is built on). They say how the feature is structured in code: class names, state, interfaces, storage. They are optional: with none, design the plan from the spec alone. If there are any, read them and list each with its version under `tech_specs` in the plan's frontmatter. A tech spec that is `draft`, or whose `spec_version` is older than the spec's version, is not settled: you may design the plan, but it stays `draft` until the tech spec is approved. Say so in the plan and in your summary.
+
 ## Step 3: Learn how the project tests
 
 Look at the project's existing tests and build files to learn, briefly:
@@ -85,6 +87,24 @@ Each problem quotes the IDs involved and says which tests it blocks. See "Spec p
 ## Step 5: Design the tests
 
 Go through the spec section by section and design tests for every ID. For each rule think through: the normal case, each boundary (just inside, on, just outside), each invalid input, and each error path the rule names. Use the edge cases the spec lists; do not add behavior it doesn't state.
+
+### With a tech spec
+
+The spec still decides what is tested; the tech spec tells you where. Use it to:
+
+- name the part each test drives and reads in an **Under test** line (`SignInViewModel.onSignInTapped()`, state `SignInUiState.passwordError`),
+- fake the interfaces it declares for things outside the feature, by name,
+- pick the level: a rule carried out by one class is a unit test; one that depends on a table's constraint needs the real database.
+
+Don't write tests that only prove the structure exists (that a class or a column is there); the verifier checks that by reading the code. The one exception is a **data migration**: each one in the tech spec gets a test, or a "checked by hand" entry, that starts from data in the old version and checks what the spec says must happen to it. It covers the spec ID for that rule, and the `TECH-` ID too.
+
+If the feature has tech specs for several platforms, give each test a **Platform** line. A rule that more than one platform carries out (see each tech spec's "Where each rule lives") needs a test on each of them.
+
+If a tech spec contradicts the spec, or has no part for a rule that needs one, list it under "Spec problems".
+
+### Tests that nothing happens
+
+Tests are run once before the feature exists, against methods that do nothing yet, and are expected to fail. A test that something does *not* happen ("tapping a disabled date changes nothing") passes at that point, which proves little. Where the rule allows it, give it a Given that needs the feature to work and have the Then check it ("Given 12 May was selected by tapping it, when a disabled date is tapped, then 12 May is still selected"). Where it doesn't, write `Passes before the feature is built` in its Notes, so nobody is surprised.
 
 ### Test levels
 
@@ -129,7 +149,7 @@ Write each test in the format of the [test plan template](templates/testplan.md)
 
 - **ID and title** in plain words.
 - **Covers:** one or more spec IDs.
-- **Level, Priority.**
+- **Level, Priority,** and with a tech spec **Under test** (and **Platform**, if there are several).
 - **Given / When / Then:** the setup, the action and the observable result, exact enough that two people would write the same assertion. Quote messages and values from the spec.
 - **Fakes:** what is faked and how it behaves.
 - **Data:** the inputs, especially boundary values (for "max 254 characters": 253, 254, 255).
@@ -178,21 +198,21 @@ Delegated without a spec: you cannot confirm anything, so read the code, list th
 
 Approval gate:
 
-- A plan can be approved only when the spec is `approved` (or `implemented`), spec ID coverage is 100%, there are no blocking spec problems and no open questions (unless the developer accepts one as a risk, as with specs).
+- A plan can be approved only when the spec is `approved` (or `implemented`), every tech spec listed in it is `approved` and written for the spec's current version, spec ID coverage is 100%, there are no blocking spec problems and no open questions (unless the developer accepts one as a risk, as with specs).
 - Only the developer approves, in their own words. Never approve on your own. Delegated, you never approve.
 - On approval set `status: approved`, set `approved` to today's date, set `version` (1.0 for a first approval), and add a changelog line. Optional tests the developer turned down are struck through, not deleted.
 - In the same step, before or together with the status line, update every place in the plan that describes its state, so nothing still reads as draft (once a plan is approved, only its status and Changelog may change, and Claude Code's optional hooks enforce that): the Summary (no "draft", "not yet approved" or "open questions remain"), the open questions section (each one answered or accepted), and any note about the spec being draft. The same applies whenever the status changes (back to `draft` after a spec change, or `outdated`).
 
-Statuses: `draft` → `approved` → `outdated`. A plan is `outdated` when its spec's version is newer than the plan's `spec_version`.
+Statuses: `draft` → `approved` → `outdated`. A plan is `outdated` when its spec's version is newer than the plan's `spec_version`, or a tech spec next to the spec is newer than the version in `tech_specs` or missing from that list.
 
 ## Updating a test plan
 
-When the spec changed (its `version` is newer than the plan's `spec_version`):
+When the spec changed (its `version` is newer than the plan's `spec_version`), or a tech spec was added or changed (its version isn't the one in the plan's `tech_specs`):
 
 1. Read the spec's changelog entries since `spec_version`. They list every ID added, changed or removed.
-2. For each **added** ID, design new tests (next free test numbers). For each **changed** ID, revise the tests that cover it and mark them changed. For each **removed** ID, strike through the tests that covered only that ID and mark them `Removed in vX.Y`; tests that also cover other IDs just drop the removed one from Covers.
+2. For each **added** ID, design new tests (next free test numbers). For each **changed** ID, revise the tests that cover it and mark them changed. For each **removed** ID, strike through the tests that covered only that ID and mark them `Removed in vX.Y`; tests that also cover other IDs just drop the removed one from Covers. For a tech spec, read its changelog the same way and revise only the tests whose Under test line, fakes or migration it touches; its changes never alter what a test expects, unless the spec changed too.
 3. Re-check coverage and spec problems for the whole spec, not only the changed IDs.
-4. Set `spec_version` to the spec's version, set the plan back to `draft`, bump the plan version (minor for added or revised tests, major when tests are removed or their expected result changes), and add a changelog line listing every test ID added, changed or removed. That list tells the test-writing step what to change.
+4. Set `spec_version` to the spec's version and `tech_specs` to the current versions, set the plan back to `draft`, bump the plan version (minor for added or revised tests, major when tests are removed or their expected result changes), and add a changelog line listing every test ID added, changed or removed. That list tells the test-writing step what to change.
 5. Re-approve with the same gate as above.
 
 ## Finishing
@@ -205,4 +225,4 @@ Delegated: return a short summary in this order, and nothing else:
 2. Spec problems, each with its IDs and the tests it blocks.
 3. Open questions for the developer.
 4. Counts: tests per level and priority, spec IDs covered of total, rules checked by hand, optional tests suggested.
-5. Anything you assumed (missing settings, a draft spec).
+5. The tech specs used, with their versions (or "no tech spec"), and anything you assumed (missing settings, a draft spec).

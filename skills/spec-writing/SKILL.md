@@ -19,7 +19,7 @@ This skill follows the open Agent Skills format and must work in any coding agen
 4. **Don't invent behavior.** Anything the developer has not confirmed goes in Open questions, not in Requirements. You may propose an answer; it becomes a rule only when they agree.
 5. **Testable wording only.** Every rule must be checkable by a test or a reviewer. See "Testable language" below.
 6. **Write to the file as you go,** so nothing is lost if the session ends. Keep `status: draft` until approval.
-7. **Stay stack-agnostic.** The spec describes behavior, not implementation. Read code to ground names, never to dictate design.
+7. **Stay stack-agnostic.** The spec describes behavior, not implementation. Read code to ground names, never to dictate design. Classes, method signatures, database tables, DAOs, migration steps and file locations belong in a **tech spec** (`<name>.<platform>.tech.md`, written with the tech-spec-writing skill), not here. If the developer brings them up, tell them so, and keep in this spec only what a user or a caller would notice: not "a `dates` table with a unique index", but "the selected date survives a restart" and "names must be unique".
 
 ## Step 1: Project settings
 
@@ -37,7 +37,7 @@ coverage_target: 80           # used by later steps: % of lines in new or change
 - If it doesn't, tell the developer Trestle needs a small settings file, ask where specs should be saved (suggest `docs/specs`), and create the file with their answer. Leave `id_prefixes` out until Step 5.
 - The developer can change a setting at any time by editing the file or telling you; when they tell you, update the file.
 
-A spec is saved at `<spec_dir>/<area>/<name>.md`, for example `docs/specs/auth/login.md`. `<area>` and `<name>` are short kebab-case words. Images and other assets go in `<spec_dir>/<area>/<name>.assets/`. The test plan will later be saved next to the spec as `<name>.testplan.md`; you do not write it.
+A spec is saved at `<spec_dir>/<area>/<name>.md`, for example `docs/specs/auth/login.md`. `<area>` and `<name>` are short kebab-case words. Images and other assets go in `<spec_dir>/<area>/<name>.assets/`. A test plan (`<name>.testplan.md`) and tech specs (`<name>.<platform>.tech.md`) may later be saved next to the spec; you do not write them, and they are not specs in the sense of this skill.
 
 ## Step 2: Mode
 
@@ -60,7 +60,7 @@ From their context, work out:
   | Feature flow | A user-facing behavior with steps, states and errors (login, checkout, upload) | [feature-flow.md](templates/feature-flow.md) |
   | Screen / navigation flow | Which screens exist and how the user moves between them, back stack, deep links | [screen-flow.md](templates/screen-flow.md) |
   | API endpoint | One endpoint or a small group sharing a resource | [api-endpoint.md](templates/api-endpoint.md) |
-  | Data model | Entities, fields, constraints, relationships, persistence and migration | [data-model.md](templates/data-model.md) |
+  | Data model | Entities, fields, constraints, relationships, and what must happen to saved data (not tables or columns) | [data-model.md](templates/data-model.md) |
   | Design system | Tokens, components and their contracts, theming | [design-system.md](templates/design-system.md) |
 
   Every spec also uses the shared [core template](templates/_core.md). If nothing fits, use the core template alone and tell the developer. Confirm the type with them in one line.
@@ -168,9 +168,9 @@ Statuses: `draft` → `approved` → `implemented` → `deprecated`. `implemente
 1. Read the spec and its changelog. Ask the developer what should change and why, in their words.
 2. Interview only as far as the change needs, using the same rules as above.
 3. Edit the rules. New rules get the next free number. Changed rules keep their ID. Removed rules are struck through and marked, never deleted.
-4. If the spec was `approved` or `implemented`, set it back to `draft`, bump the version (minor for an added or clarified rule, major for a changed or removed behavior), and add a changelog line listing every ID added, changed or removed. That list tells later steps which tests to update.
+4. If the spec was `approved` or `implemented`, set it back to `draft`, bump the version (minor for an added or clarified rule, major for a changed or removed behavior), and add a changelog line listing every ID added, changed or removed. That list tells later steps which tests to update. If the feature has tech specs, say that each needs a look too, with the tech-spec-writing skill.
 5. Re-approve with the same gate as above.
 
 ## Finishing
 
-End by telling the developer the file path, its status and the number of open questions. If it is approved, mention that the next step is designing the tests from it.
+End by telling the developer the file path, its status and the number of open questions. If it is approved, mention the next step: a tech spec (tech-spec-writing skill) if the feature brings new classes, storage or more than one platform, which is optional and suggested unless `.trestle.yml` says `tech_specs: off`; otherwise designing the tests from it.

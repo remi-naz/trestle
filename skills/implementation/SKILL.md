@@ -21,10 +21,10 @@ Work out which way you run from your situation: if you were handed a task by ano
 ## Rules that always apply
 
 1. **Never touch the tests.** Don't edit, delete, rename, move, skip, disable or comment out any file in the project's test folders, including shared test helpers and fakes. Don't change test configuration either (test runner settings, excluded tests, coverage exclusions). If a test looks wrong, see "A test that looks wrong".
-2. **The spec is the source of truth.** Build exactly the behavior the spec describes, with its exact messages, values and names. Don't add behavior the spec doesn't ask for, even if it seems useful. Never edit the spec or the test plan.
+2. **The spec is the source of truth.** Build exactly the behavior the spec describes, with its exact messages, values and names. Don't add behavior the spec doesn't ask for, even if it seems useful. Never edit the spec, a tech spec or the test plan.
 3. **Never fake a pass.** No special cases for test inputs, no checks for "am I under test", no hard-coded results that only satisfy the test data. The code must do what the spec says for every input.
 4. **Stay in the feature's area.** Create the files the feature needs where the project's layout puts them for this feature (see Step 4). Change files outside that area only when the feature cannot work without it.
-5. **No new dependencies on your own.** Don't add a library, plugin or package to the build. With the developer, ask first. Delegated, skip the part that needs it and report it.
+5. **No new dependencies on your own.** Don't add a library, plugin or package to the build, unless an approved tech spec lists it. With the developer, ask first. Delegated, skip the part that needs it and report it.
 6. **Don't commit, and use git only to read.** Leave every change uncommitted for the developer to review. Never stash, check out, reset, commit, or create, switch or merge branches (see "Git").
 7. **Follow the project's standards.** Every rule in the docs listed under `standards` in `.trestle.yml` applies to the code you write (see Step 3). The spec decides behavior; the standards decide how the code is written and where it goes. Never edit a standards doc.
 8. **Don't spend long on a stuck test.** After the first full pass you get at most 3 fix-and-rerun rounds in total (see Step 6), then you stop and report.
@@ -67,7 +67,19 @@ Check them in this order and stop at the first problem:
 
 1. **The spec's `status`** must be `approved`. If it is `draft`, the spec is being changed: stop. (It may also be `implemented` if you are updating an existing feature after a re-approval; that is fine.)
 2. **The plan's `status`** must be `approved`. `outdated` (the spec's version is newer than the plan's `spec_version`): stop, the plan must be updated first. `draft`: with the developer, say it isn't approved and ask whether to go ahead anyway; delegated, stop.
-3. **The tests must exist.** Search the test code for the plan's test IDs. If none are found, stop and say the tests must be written first (with the test-writing skill). If only some are found, implement for those and report the missing ones.
+3. **Tech specs**, if there are any next to the spec (`<name>.<platform>.tech.md`), must be `approved` and written for the spec's current version (`spec_version`). If one isn't: with the developer, say so and ask whether to finish it first; delegated, stop. If there are none, go on: they are optional. Then confirm once, as below.
+4. **The tests must exist.** Search the test code for the plan's test IDs. If none are found, stop and say the tests must be written first (with the test-writing skill). If only some are found, implement for those and report the missing ones.
+
+### Confirm the tech spec once
+
+Before you change anything, make sure you are building from the right tech spec:
+
+- **With the developer:** ask one question. If you found any, name each with its version: "I'll build to `login.android.tech.md` 1.0. Is that the one to follow?" If you found none: "I found no tech spec for this feature. Is there one I should refer to, or shall I go on without?" With `tech_specs: off` in `.trestle.yml` and none found, don't ask.
+- **Delegated:** you can't ask. Whoever handed you the task has confirmed it (build-feature does): follow the tech specs you were given, or go on without if you were told there are none. If you were told nothing, use the ones next to the spec. Say which you used, or that there were none, at the top of your report.
+
+If the developer names a document that isn't next to the spec, or that the test plan doesn't list under `tech_specs`, read it first. If its names or signatures differ from what the tests and stubs use, stop and say so: the plan and tests must be updated before you build to it. If it isn't a Trestle tech spec, follow it for structure only; the spec still decides behavior.
+
+Ask only once per feature. If the progress note (`<spec-name>.trestle-run.md`) says it was confirmed for these versions, don't ask again.
 
 ## Step 3: Learn the project and record the starting state
 
@@ -75,7 +87,9 @@ Read the code around the feature: its structure, layers and naming, how similar 
 
 Read the project's **standards** docs, listed under `standards` in `.trestle.yml`, if there are any: every rule that touches the code you will write (layers and which may call which, naming, errors, visibility, dependency injection, storage, comments). Where a standard and the existing code disagree, follow the standard, but don't fix existing code that breaks it (that is Step 4's "no unrelated cleanups"); note it for your report.
 
-Find every **Trestle stub** the tests rely on: search the production code for `Trestle stub`. Each one names the tests that need it. You must replace all of them.
+Read the feature's **tech specs**, if there are any. They settle the structure: classes, signatures, state, interfaces, tables, migrations, wiring and file locations. Build to them (see Step 4).
+
+Find every **Trestle stub** the tests rely on: search the production code for `Trestle stub`. Each one names the tests that need it. You must replace all of them. Some throw "not implemented", but many give no sign at run time: a method with an empty body, a state that never changes, a stream that never emits, a placeholder result. The marker is the only reliable way to find them.
 
 Find the project's other checks: lint, type checks or a compile step, and a formatting check, and a way to measure line coverage. Look in the build files, scripts, CI config and readme. Save the ones the project has in `.trestle.yml` under `check_command` and `coverage_command`, and tell the developer (delegated: note it). Don't add a check the project doesn't already have.
 
@@ -83,7 +97,7 @@ Record the **starting state** before you change anything:
 
 - **The test files.** If the project uses git, note `git status` and the current commit; otherwise list the test files with their sizes and modification times. You use this at the end to prove no test changed.
 - **The full test suite.** Run every level you can run here, and note which tests already fail. Those failures are not yours, and you don't fix them unless the feature needs it.
-- **The feature's tests.** Run them and confirm they fail (the red state). A feature test that already passes is fine; note it.
+- **The feature's tests.** Run them and confirm they fail (the red state). A feature test that already passes is fine (a test that nothing happens passes against an empty stub); note it, and make sure it still passes at the end.
 - **The checks.** Run the lint, type and format checks and note existing problems, so you only answer for new ones.
 
 ## Step 4: Implement
@@ -91,12 +105,13 @@ Record the **starting state** before you change anything:
 Work through the spec rule by rule, using the tests as your guide to what "done" means for each rule.
 
 - **Replace every stub** with the real code and remove its `Trestle stub` marker. Keep the stub's names and signatures, because the tests depend on them. If a signature must change for the spec's behavior to fit, the tests probably need a change: treat it as "A test that looks wrong".
+- **Build to the tech spec,** if there is one. Use its names, signatures, state fields, tables, migrations, wiring and file paths, and add a library only if it is listed there under "New dependencies" (the developer approved those). Private helpers and anything it doesn't mention are up to you. If a part can't be built as written, or contradicts the spec or a hard standard, don't quietly do something else: with the developer, ask; delegated, keep as close to it as the spec and the tests allow, and report the difference with its `TECH-` ID, what you did instead and why. Never edit a migration that has already shipped.
 - **Follow the spec's IDs.** Where the project's style allows comments, a short comment naming the spec ID helps people trace a rule to its code (`// VAL-AUTH-002`), but don't litter every line.
 - **Put new files where the project would.** Follow the layout of similar features and the names the spec and stubs use. Creating folders and files inside the feature's area is fine.
 - **Files outside the feature's area** (shared utilities, base classes, app-wide setup like dependency injection or navigation): change one only when the feature cannot work without it, keep the change as small as possible (add a parameter, register a screen, extract a function you need), and list it in your report.
 - **Follow the standards.** Where a rule decides how something is done (where a file goes, what a class is called, which layer handles an error), do it that way. If a hard rule ("must", "never" or a plain instruction) can't be followed without breaking the spec or a test, see "A rule you can't follow".
 - **No unrelated cleanups.** Don't rename, reformat or "improve" existing code the feature doesn't need, even if it's tempting.
-- **A dependency you need but don't have:** with the developer, ask, with the library, the version and why. Delegated, don't add it: build everything that doesn't need it, and report what you skipped and why.
+- **A dependency you need that neither the project nor an approved tech spec has:** with the developer, ask, with the library, the version and why. Delegated, don't add it: build everything that doesn't need it, and report what you skipped and why.
 
 Write the whole implementation before running the feature's tests for real. Compiling or building along the way to catch mistakes is fine.
 
@@ -162,6 +177,7 @@ Before you finish, check:
 - the full suite has no new failures, or each is reported,
 - the checks show no new problems, or each is reported,
 - no test file and no test configuration changed,
+- the code matches the tech spec, if there is one, or each difference is reported,
 - no hard standard is broken, except for exceptions you marked and reported,
 - nothing is committed, and every file you changed outside the feature's area is in your list,
 - `.trestle.yml` has the check and coverage commands you used.
@@ -172,10 +188,10 @@ With the developer: give a short summary (tests passing per level, anything stil
 
 Delegated: return a short summary in this order, and nothing else:
 
-1. The spec and plan paths and statuses, and which tests you implemented for (all, or which ones).
+1. The spec, tech spec (or "no tech spec") and plan paths and statuses, and which tests you implemented for (all, or which ones).
 2. Result: the feature's tests passing and failing per level, and how many of the 3 fix rounds you used.
 3. Tests still failing, each with its test ID, error and reason: looks wrong (with spec IDs, why and a suggested fix), blocked (with the error), or out of rounds (with what you tried).
-4. The whole project: regressions in the full suite, new problems from the checks, standards exceptions (each with the rule ID, file and line, why, and whether the developer approved it), "prefer" rules not followed and why, and coverage of new and changed lines against the target (or "not measured" and why).
+4. The whole project: regressions in the full suite, new problems from the checks, standards exceptions (each with the rule ID, file and line, why, and whether the developer approved it), "prefer" rules not followed and why, differences from the tech spec (each with its `TECH-` ID, what you did instead and why, or "no tech spec"), and coverage of new and changed lines against the target (or "not measured" and why).
 5. Files created, existing files changed (marking any outside the feature's area, with why), stubs replaced, and confirmation that no test file changed.
 6. Work skipped, such as anything that needs a new dependency, with the library and why.
 7. Anything you assumed (missing settings, the test or check commands, where new files go).

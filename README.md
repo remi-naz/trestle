@@ -31,16 +31,19 @@ You can also run each stage on its own; see [Commands](#commands).
 ```mermaid
 flowchart LR
   S[Spec<br/>you approve] --> P[Test plan<br/>you approve]
+  S -.-> C[Tech spec, optional<br/>you approve]
+  C -.-> P
   P --> T[Tests<br/>failing for the right reason]
   T --> I[Implementation<br/>tests pass, no test changed]
   I --> V[Verification<br/>every spec ID checked]
 ```
 
 1. **Spec.** You describe the feature; Trestle interviews you and writes a spec where every rule has an ID and is worded so it can be checked. Nothing is built from a spec you haven't approved.
-2. **Test plan.** Every spec ID gets at least one test (or a "checked by hand" entry), with a level, Given/When/Then and test data. You approve it.
-3. **Tests.** Real test code in your project's frameworks, named with the IDs they cover, run until each one fails for the right reason: a failed assertion, not a compile error.
-4. **Implementation.** Code until the tests pass. The implementer never edits a test, and `build-feature` proves it.
-5. **Verification.** A read-only check of the code and tests against every spec ID.
+2. **Tech spec** (optional). How the feature is structured in code on one platform: classes, state, interfaces, storage. Trestle suggests one when it's worth it. You approve it.
+3. **Test plan.** Every spec ID gets at least one test (or a "checked by hand" entry), with a level, Given/When/Then and test data. You approve it.
+4. **Tests.** Real test code in your project's frameworks, named with the IDs they cover, run against methods that do nothing yet, so each one fails for the right reason: a failed assertion, not a compile error or a crash.
+5. **Implementation.** Code until the tests pass. The implementer never edits a test, and `build-feature` proves it.
+6. **Verification.** A read-only check of the code and tests against every spec ID, and against the tech spec if there is one.
 
 Alongside specs, a project can keep its own **standards**: development standards, architecture rules or any other kind, each rule with an ID like `DEV-12` or `ARCH-03`. Trestle ships no opinions about how code should be written; it helps you write down your project's rules, and then every stage follows them and the verifier checks code against them.
 
@@ -53,6 +56,7 @@ Knowledge lives in skills. The agents (`test-designer`, `test-writer`, `implemen
 | `/trestle:setup` | Proposes every setting for the project and writes `.trestle.yml` |
 | `/trestle:standards` | Writes, imports, checks or changes your project's development standards and architecture rules |
 | `/trestle:spec-writing` | Writes or changes a spec with you |
+| `/trestle:tech-spec-writing` | Writes or changes a technical spec for one platform with you (optional) |
 | `/trestle:test-design` | Turns a spec into a test plan |
 | `/trestle:test-writing` | Writes the tests from an approved plan |
 | `/trestle:implementation` | Implements the feature until the tests pass |
@@ -94,6 +98,19 @@ The docs are listed under `standards` in `.trestle.yml`. The test designer and t
 
 Start by describing what you want to spec. Claude then interviews you, writing the spec as it goes. Thorough mode is the default; add `quick` for a lighter first pass. Specs are saved to `docs/specs/<area>/<name>.md` by default. Vague words like "fast" or "handles errors gracefully" are turned into rules you can check. When there are no open questions left, you approve it in your own words.
 
+### Writing a technical spec
+
+```
+/trestle:tech-spec-writing docs/specs/auth/login.md
+/trestle:tech-spec-writing docs/specs/auth/login.android.tech.md
+```
+
+A spec says what a feature does. A **tech spec** says how it is structured in code on one platform, before the tests are written. For Android that is the ViewModel's state, actions and one-off events, repository interfaces, database tables, DAOs and migrations, what is kept in preferences or a cache, navigation, dependency injection and file locations. Trestle reads your standards and similar features, proposes a structure in your project's own patterns, and asks only about real choices.
+
+It is saved next to the spec as `<name>.<platform>.tech.md`, so one feature can have `login.android.tech.md` and `login.backend.tech.md`. Behavior stays in the spec and is referred to by ID, so the two can't contradict each other. For storage: "the selected date survives a restart" belongs in the spec, and the table, columns, indexes and migration belong in the tech spec. A table at the end shows which part of the code carries out each spec rule.
+
+The test writer takes names and signatures from it, the implementer builds to it and reports any difference, and the verifier checks the code against each `TECH-` ID. It is optional: `build-feature` asks once per feature whether to write one (set `tech_specs: off` to stop it asking), and everything works without it. You approve it like a spec, and when the spec changes it is checked again.
+
 ### Designing the tests
 
 ```
@@ -110,7 +127,9 @@ Run it in your session to answer its questions as it goes, or hand an existing s
 /trestle:test-writing docs/specs/auth/login.testplan.md
 ```
 
-Turns an approved test plan into real test code, in your project's own frameworks, folders and naming. Every test is named with its test ID and the spec IDs it covers, like `T-AUTH-004 VAL-AUTH-002 rejects a password shorter than 8 characters`, so you can search for any rule. Tests are written in batches (unit, then integration, then end-to-end), run, and fixed until each one fails for the right reason: a failed assertion or a "not implemented" stub, never a compile error or a crash in setup. In compiled languages it adds only the smallest stubs the tests need, marked `Trestle stub`, for the implementer to replace. A planned test it can't write is skipped and reported with a suggested fix; the plan and spec are never edited.
+Turns an approved test plan into real test code, in your project's own frameworks, folders and naming. Every test is named with its test ID and the spec IDs it covers, like `T-AUTH-004 VAL-AUTH-002 rejects a password shorter than 8 characters`, so you can search for any rule. Tests are written in batches (unit, then integration, then end-to-end), run, and fixed until each one fails for the right reason: a failed assertion, never a compile error or a crash in setup.
+
+In compiled languages it adds only the smallest stubs the tests need, marked `Trestle stub`, for the implementer to replace. Action methods such as `onDateSelected()` do nothing, state holds a plain initial value, and only functions that must return a result throw "not implemented", so no made-up value looks like real behavior. A test like "nothing changes when X" passes against a method that does nothing; those are reported as "passes already", not counted as failing, and the verifier looks at them more closely. A planned test it can't write is skipped and reported with a suggested fix; the plan and spec are never edited.
 
 Run it in your session, or hand an approved plan to the `trestle:test-writer` agent, which returns the red state, skipped tests and stubs.
 
@@ -121,6 +140,8 @@ Run it in your session, or hand an approved plan to the `trestle:test-writer` ag
 ```
 
 Builds the feature from its approved spec until the tests pass, and never edits, skips or weakens a test. It replaces every `Trestle stub`, builds exactly what the spec says (no extra behavior, no special cases for test data), and follows your project's layout. After its first full pass it gets at most 3 fix-and-rerun rounds, then stops and reports what still fails. A test that contradicts the spec is left failing and reported with a suggested fix. At the end it runs the full test suite, your lint, type and format checks, and line coverage against `coverage_target`, and checks that no test file changed. It never adds a dependency without asking, keeps changes outside the feature's area small and listed, and leaves everything uncommitted for you to review.
+
+Before it starts, it confirms with you once which tech spec to follow, or whether there is one it should refer to if it found none. The agent can't ask, so `build-feature` asks for it.
 
 Run it in your session, or hand the spec to the `trestle:implementer` agent, which returns what passes, what still fails and why, and every file it changed.
 
@@ -139,7 +160,7 @@ Checks a built feature against its spec without changing anything. For every spe
 /trestle:build-feature the login screen
 ```
 
-Runs the whole chain for one feature in your session. It stops only where you must decide: approving the spec, answering the test plan's questions and approving it, a dependency or a test that looks wrong, and the final commit. On your main branch it creates `trestle/<spec-name>`; set `workspace: worktree` to work in a separate git worktree instead, or `workspace: current` to stay on your branch. It never pushes to your main branch. After the implementer it proves no test file changed, restoring and sending the work back if one did. Each run keeps a short progress note next to the spec, `login.trestle-run.md`, so running it again picks up where it stopped. If you changed an approved spec, running it again updates only the affected tests and code. At the end, only when you say so, it marks the spec `implemented`, makes one commit and pushes the feature branch (never the main branch).
+Runs the whole chain for one feature in your session. It stops only where you must decide: approving the spec, whether to write a tech spec (and approving it), confirming once which tech spec to build to, answering the test plan's questions and approving it, a dependency or a test that looks wrong, and the final commit. On your main branch it creates `trestle/<spec-name>`; set `workspace: worktree` to work in a separate git worktree instead, or `workspace: current` to stay on your branch. It never pushes to your main branch. After the implementer it proves no test file changed, restoring and sending the work back if one did. Each run keeps a short progress note next to the spec, `login.trestle-run.md`, so running it again picks up where it stopped. If you changed an approved spec, running it again updates only the affected tests and code. At the end, only when you say so, it marks the spec `implemented`, makes one commit and pushes the feature branch (never the main branch).
 
 ## Settings
 
@@ -166,6 +187,7 @@ check_command:                # the project's other checks
   typecheck: ./gradlew compileDebugKotlin
 coverage_command: ./gradlew koverXmlReport
 workspace: branch             # build-feature: branch | worktree | current
+tech_specs: suggest           # build-feature offers a tech spec per feature: suggest | off
 ```
 
 Every field is optional; a missing one is asked for or found when it is first needed.
@@ -181,7 +203,7 @@ A spec is one Markdown file with YAML frontmatter, saved at `<spec_dir>/<area>/<
 - **Changes:** changing an approved spec bumps its version (minor for added or clarified rules, major for changed or removed behavior), logs every ID added, changed or removed, and sends it back to draft until you approve it again.
 - **Cross-references:** listed under `related`, and inline as `UI-DS-004 (design-system/buttons.md)`.
 
-The test plan sits next to the spec as `<name>.testplan.md`, with its own frontmatter (`spec`, `spec_version`, `status`: draft, approved or outdated) and a coverage table mapping every spec ID to its tests.
+Tech specs sit next to the spec as `<name>.<platform>.tech.md` (`status`: draft, approved or outdated). The test plan does too, as `<name>.testplan.md`, with its own frontmatter (`spec`, `spec_version`, `tech_specs`, `status`: draft, approved or outdated) and a coverage table mapping every spec ID to its tests.
 
 ## The ID scheme
 
@@ -197,20 +219,21 @@ Every rule in a spec starts with an ID: `<PREFIX>-<AREA>-<NNN>`, for example `VA
 | `PERF` | Performance |
 | `SEC` | Security and privacy |
 
-Your project can add its own, like `A11Y` for accessibility, saved under `id_prefixes`. Project-wide rules such as `DEV-12` have no area code; they live in your [standards](#writing-your-projects-standards), not in specs. `AREA` is the spec's `area_code` (like `AUTH`), and numbers count up per prefix and area.
+Your project can add its own, like `A11Y` for accessibility, saved under `id_prefixes`. Project-wide rules such as `DEV-12` have no area code; they live in your [standards](#writing-your-projects-standards), not in specs. Parts of a tech spec use `TECH`, like `TECH-AUTH-004`. `AREA` is the spec's `area_code` (like `AUTH`), and numbers count up per prefix and area.
 
 An ID is never reused or renumbered. A dropped rule is struck through and marked `Removed in vX.Y`, so tests and code that cite it stay valid. Tests get their own IDs, `T-<AREA>-<NNN>`, and carry the spec IDs they cover in their names, so a search for `VAL-AUTH-002` finds the rule, its tests and the verifier's verdict.
 
 ## Worked example: a sign-in screen
 
-The [`examples/`](examples) folder holds a finished spec and test plan for "Sign in with email". Here is how they come about with `build-feature`.
+The [`examples/`](examples) folder holds a finished spec, Android tech spec and test plan for "Sign in with email". Here is how they come about with `build-feature`.
 
 1. **You start it.** `/trestle:build-feature sign in with email`. Trestle finds no spec, so it asks you to describe the feature, then interviews you: what happens on a wrong password, how long before a request times out, whether a second tap on Sign in sends twice, whether the error may reveal that an email has no account. Each answer becomes a rule, like `VAL-AUTH-003 Password: at least 8 characters, checked on tap of Sign in, message "Password must be at least 8 characters"`. When nothing is open, you say "approved" and the spec becomes [`login.md`](examples/auth/login.md) 1.0, with 19 IDs.
-2. **The test plan.** The test designer maps every ID to tests: eleven unit tests on the sign-in logic with a fake server, one integration test on the real screen, one end-to-end happy path, and a screen-reader check by hand for `UI-AUTH-002`. Boundaries are explicit: a 7-character password fails, 8 passes; 14.9 seconds is still sending, 15 is a timeout. You approve [`login.testplan.md`](examples/auth/login.testplan.md).
-3. **The tests.** On a new branch, `trestle/login`, the test writer writes tests named like `` `T-AUTH-003 VAL-AUTH-003 rejects a 7-character password` ``. In Kotlin it adds a stub `SignInViewModel` whose functions throw "not implemented" so the tests compile, then runs them: all 13 tests fail on assertions or the stub, none on a compile error.
-4. **The implementation.** The implementer replaces the stubs and builds the logic and screen until all tests pass, then runs the full suite, lint and coverage (say 91% of new lines against a target of 80). `build-feature` compares every test file with the snapshot it took after step 3: none changed.
-5. **Verification.** The verifier reports 18 IDs verified and `UI-AUTH-002` to check by hand, and flags nothing the spec didn't ask for.
-6. **Commit.** You check the screen reader by hand and say "commit". Trestle marks the spec `implemented` and makes one commit with the spec, plan, tests, code and progress note, then pushes `trestle/login-flow`. You open the pull request yourself.
+2. **The tech spec.** Trestle suggests one, because the feature brings new classes and storage. You say yes, and it proposes a `SignInViewModel` with one state object, a `SessionRepository` and an encrypted `TokenStore`, following the project's other screens. You approve [`login.android.tech.md`](examples/auth/login.android.tech.md).
+3. **The test plan.** The test designer maps every ID to tests: eleven unit tests on the sign-in logic with a fake server, one integration test on the real screen, one end-to-end happy path, and a screen-reader check by hand for `UI-AUTH-002`. Boundaries are explicit: a 7-character password fails, 8 passes; 14.9 seconds is still sending, 15 is a timeout. You approve [`login.testplan.md`](examples/auth/login.testplan.md).
+4. **The tests.** On a new branch, `trestle/login`, the test writer writes tests named like `` `T-AUTH-003 VAL-AUTH-003 rejects a 7-character password` ``. It adds a stub `SignInViewModel` with the tech spec's names, whose actions do nothing, then runs the tests: 12 fail because nothing happens yet, none on a compile error. The 13th, `T-AUTH-010` (the password is never saved or logged), passes already, because nothing is saved yet, and is reported as such.
+5. **The implementation.** The implementer replaces the stubs and builds the logic and screen until all tests pass, then runs the full suite, lint and coverage (say 91% of new lines against a target of 80). `build-feature` compares every test file with the snapshot it took after step 4: none changed.
+6. **Verification.** The verifier reports 18 IDs verified and `UI-AUTH-002` to check by hand, finds the code matches the tech spec, and flags nothing the spec didn't ask for.
+7. **Commit.** You check the screen reader by hand and say "commit". Trestle marks the spec `implemented` and makes one commit with the spec, tech spec, plan, tests, code and progress note, then pushes `trestle/login-flow`. You open the pull request yourself.
 
 ## Optional Claude Code hooks
 
@@ -219,7 +242,7 @@ In Claude Code, Trestle also installs hooks that turn some of its rules into har
 - **Tests stay put while implementing.** The `implementer` agent can't edit a test file: one listed in the run's progress note, or one whose path looks like a test (`test/`, `src/androidTest/`, `*Test.kt`, `*.test.ts`, `test_*.py` and similar). While a run is in its implementation stage, other agents can't edit the recorded test files either, and in your own session Claude asks you first.
 - **The implementer's work is checked when it finishes.** When the `implementer` agent stops, the hook compares the recorded test files with their snapshots in the progress note. If one changed or is gone, it sends the agent back once to restore it and fix the code instead. `build-feature` still runs its own check afterwards.
 - **Approved specs don't drift.** An `approved` or `implemented` spec can only be edited in a way that changes its status (back to `draft`, or on to `implemented` or `deprecated`) or touches nothing but its Changelog section. Anything else is refused with a note to go through the spec-writing skill.
-- **Specs, plans and progress notes stay in your hands.** Trestle's agents can't edit a spec or a progress note, and can't set a spec or test plan to `approved`: only you approve, in your own session. An approved test plan is guarded like an approved spec: only a status change or a Changelog entry.
+- **Specs, plans and progress notes stay in your hands.** Trestle's agents can't edit a spec or a progress note, and can't set a spec or test plan to `approved`: only you approve, in your own session. Tech specs are guarded the same way. An approved test plan is guarded like an approved spec: only a status change or a Changelog entry.
 - **Nothing is pushed to the main branch.** In a Trestle project, a `git push` that would reach `main`, `master` or the remote's default branch is refused, and Trestle's agents can't commit, push, switch branches, reset or stash at all. `build-feature` commits and pushes the feature branch itself, at the end.
 - **Unfinished runs are noticed.** When a session starts, a hook looks for progress notes that aren't `done` and tells Claude which feature stopped at which stage, so it can offer to continue with `build-feature`. It says nothing when no run is in progress, and it never starts anything on its own.
 

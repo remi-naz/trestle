@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up Trestle in a project by looking at it once and proposing every setting in .trestle.yml (spec folder, ID prefixes, standards docs, test commands per level, lint, type and format checks, coverage command and target, and branch or worktree), then writing only what the developer confirms. Running it again shows the current settings and changes only what the developer asks. Use when the developer wants to set up, configure, initialise or check Trestle for a project, or change its settings.
+description: Set up Trestle in a project by looking at it once and proposing every setting in .trestle.yml (spec folder, ID prefixes, standards docs, test commands per level, lint, type and format checks, coverage command and target, branch or worktree, and whether to suggest tech specs), then writing only what the developer confirms. Running it again shows the current settings and changes only what the developer asks. Use when the developer wants to set up, configure, initialise or check Trestle for a project, or change its settings.
 ---
 
 # Setup
@@ -36,6 +36,7 @@ check_command:                # the project's other checks
   format: ./gradlew ktlintCheck
 coverage_command: ./gradlew koverXmlReport   # how to measure line coverage, if the project can
 workspace: branch             # build-feature: branch | worktree | current
+tech_specs: suggest           # build-feature offers a tech spec per feature: suggest | off
 ```
 
 Every field is optional. Leave a field out rather than guess: a missing field means "ask or find it when needed", while a wrong one breaks a run.
@@ -51,7 +52,7 @@ Find each value from the project itself. Note where each one came from, because 
 
 **Stack.** Read the build files at the root and one level down (for example `build.gradle.kts`, `settings.gradle.kts`, `package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml`, `*.csproj`, `Package.swift`, `Makefile`), the readme, and any agent instructions file (CLAUDE.md, AGENTS.md, GEMINI.md) for commands the developer already uses. Read them; don't change them.
 
-**`spec_dir`.** Look for existing Trestle specs (Markdown files with a `type:` and `area_code:` in their frontmatter) or a `docs/specs`, `specs` or `docs` folder. Suggest the folder that already holds specs, otherwise `docs/specs`.
+**`spec_dir`.** Look for existing Trestle specs (Markdown files with an `area_code:` in their frontmatter) or a `docs/specs`, `specs` or `docs` folder. Suggest the folder that already holds specs, otherwise `docs/specs`.
 
 **`id_prefixes`.** Look in existing specs for ID prefixes beyond REQ, VAL, ERR, STATE, UI, PERF and SEC. Suggest any you find. If there are none, leave the field out; the spec-writing skill asks about prefixes when it writes the first spec.
 
@@ -70,6 +71,8 @@ Find each value from the project itself. Note where each one came from, because 
 - `branch`: on the main branch, build-feature creates `trestle/<spec-name>`; on any other branch it stays there.
 - `worktree`: build-feature works in a separate git worktree next to the project folder, so the current checkout stays untouched.
 - `current`: build-feature stays on whatever branch is checked out.
+
+**`tech_specs`.** Keep an existing value; otherwise suggest `suggest`: for a feature without a tech spec, build-feature asks once whether to write one. `off` never asks. Existing tech specs are followed either way.
 
 If the project isn't a git repository, say that `workspace` has no effect there and leave it out.
 

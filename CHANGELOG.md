@@ -2,6 +2,21 @@
 
 All notable changes to Trestle. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). From 1.0.0 on, every release comes in its own pull request that bumps the version and updates these docs.
 
+## [Unreleased]
+
+### Added
+- `tech-spec-writing` skill: writes an optional technical spec with you, one per platform, saved next to the spec as `<name>.<platform>.tech.md`. It settles code structure before the tests are written (for Android, for example: the ViewModel's state, actions and events, repository interfaces, tables, DAOs, migrations, preferences, navigation, dependency injection and file locations). Every part has a `TECH-<AREA>-NNN` ID.
+- `build-feature` asks once per feature whether to write a tech spec. New setting `tech_specs: suggest | off`.
+- Before implementing, Trestle confirms with you once which tech spec to build to, or asks whether there is one to refer to when it finds none.
+- An example tech spec, `examples/auth/login.android.tech.md`.
+
+### Changed
+- Test stubs do nothing instead of throwing: action methods have an empty body and state holds a plain initial value, so tests reach their assertions and fail there. Only functions that must return a result still throw "not implemented", or return a marked placeholder in languages where that error would end the whole test run.
+- Tests that pass before the feature is built are listed as "passes already" with the reason, never counted as failing, and the verifier looks at them more closely.
+- When a feature has a tech spec, the test designer and test writer take names and signatures from it, the implementer builds to it and may add the libraries it lists, and the verifier reports every difference. Features without one work as before.
+- The data model template covers what must happen to saved data. Tables, columns, indexes and migration steps go in the tech spec. Existing specs stay valid.
+- The Claude Code hooks guard tech specs like specs: agents can't edit them, and an approved one changes only through its status or Changelog.
+
 ## [1.0.0] - 2026-12-19
 
 First stable release. From here on, breaking changes to skills, agents or `.trestle.yml` need a new major version.

@@ -2,6 +2,8 @@
 title: <Spec title> test plan
 spec: <area>/<name>.md    # empty when there is no spec
 spec_version: <version of the spec this plan was built from>
+tech_specs:               # tech specs this plan uses, with versions; leave the field out when there are none
+  - <area>/<name>.<platform>.tech.md 1.0
 area: <kebab-case area, e.g. auth>
 area_code: <ID area code, e.g. AUTH>
 status: draft             # draft | approved | outdated
@@ -53,12 +55,13 @@ Spec ID coverage: <covered> of <total> (<n> by hand). Line coverage target: <cov
 #### T-<AREA>-001 <Plain-words title>
 - **Covers:** <VAL-AREA-001, ...>
 - **Level:** <unit | integration | e2e> · **Priority:** <must | should | could> <· optional>
+- **Under test:** <only with a tech spec: the class, method or state it drives and reads> <· **Platform:** only with several>
 - **Given** <setup>
 - **When** <action>
 - **Then** <observable result, exact values and messages from the spec>
 - **Fakes:** <what is faked and how it behaves, or "none">
 - **Data:** <inputs and boundary values>
-- **Notes:** <why this level, anything tricky>
+- **Notes:** <why this level, anything tricky, "Passes before the feature is built" if it does>
 
 ## Checked by hand
 | Spec ID | How to check | Why not automated |

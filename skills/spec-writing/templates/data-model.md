@@ -1,7 +1,8 @@
 <!--
-Type: data model. Entities, fields, constraints, relationships, persistence
-and migration. Stay at the level of meaning and rules; table or class
-layout is the implementer's choice unless the developer requires it.
+Type: data model. Entities, fields, constraints, relationships, and what must
+happen to saved data. Stay at the level of meaning and of what a user or a
+caller would notice. Tables, columns, indexes, DAOs, migration steps, and
+preferences or cache keys go in the tech spec (<name>.<platform>.tech.md).
 
 Questions to cover:
 - Which entities are there, and what does each represent in the real world?
@@ -10,10 +11,10 @@ Questions to cover:
 - Relationships: one-to-one, one-to-many, many-to-many? What happens to children when the parent is deleted (cascade, block, orphan)?
 - Invariants that span fields or entities (end date after start date, total equals sum of lines).
 - Lifecycle: can it be soft-deleted, archived, restored? Which states can it be in?
-- Where does it live (local database, server, cache, memory)? What is the source of truth, and how do copies sync? How are conflicts resolved?
+- What must survive (leaving the screen, a restart, reinstalling, being offline)? Is it on the device, on the server or both? What is the source of truth, and how do copies sync? How are conflicts resolved?
 - What is sensitive (personal data, secrets)? Is it encrypted, masked, excluded from logs and backups? How long is it kept?
-- Expected size and growth (rows per user, total), and the queries that must be fast.
-- Migration: what existing data must be converted, and what happens if migration fails?
+- Expected size and growth (rows per user, total), and which lookups the user waits for that must be fast.
+- Existing data: what must still be there after an update, how do old values map to new ones, and what does the user see if converting them fails?
 -->
 
 ## Entities
@@ -47,13 +48,13 @@ erDiagram
 | STATE-<AREA>-001 | | | |
 
 ## Storage and sync
-- **REQ-<AREA>-0NN** <Where it lives, source of truth, sync and conflict rule.>
+- **REQ-<AREA>-0NN** <What survives what, source of truth, sync and conflict rule. How it is stored goes in the tech spec.>
 
 ## Sensitive data and retention
 - **SEC-<AREA>-001** <What is sensitive and how it is protected, kept and deleted.>
 
 ## Size and queries
-- **PERF-<AREA>-001** <Expected volume and queries that must stay fast, with a number.>
+- **PERF-<AREA>-001** <Expected volume and lookups that must stay fast, with a number.>
 
-## Migration
-- **REQ-<AREA>-0NN** <What existing data is converted, how, and what happens on failure. Or "not applicable, because this is new data.">
+## Existing data
+- **REQ-<AREA>-0NN** <What existing data is kept, what each old value becomes, and what happens on failure. The migration steps go in the tech spec. Or "not applicable, because this is new data.">

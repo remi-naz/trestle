@@ -235,6 +235,7 @@ Answers given 2026-12-19. The user accepted all of Claude's suggested defaults f
 
 ### D-043 Failing for the right reason, and stubs
 - **Question:** What counts as failing for the right reason? How do compiled languages get tests to compile?
+- **Changed 2026-12-25:** stubs for actions and state no longer throw. See D-084.
 - **Answer:** In compiled languages the test writer adds the smallest possible stubs to the production code: names and signatures only, with a body that throws "not implemented" and a `Trestle stub: T-<AREA>-NNN` marker, listed in its report for the implementer. Right reasons: an assertion failure, or the stub's "not implemented" error. Wrong reasons: a compile error, a missing import, a crash in setup, or a test that never runs.
 - **Date:** 2026-12-19
 
@@ -473,6 +474,38 @@ Asked 2026-12-19, after Phase 6. The idea, agreed with the user: Trestle ships t
   4. **Git is read-only for agents.** The implementer and test writer use git only to read (`status`, `diff`, `log`, `show`), never `stash`, `checkout`, `reset`, `commit` or branch changes. The implementer had stashed its work once to rerun the old code; the hooks' git guard (D-081) would now block that.
   5. **Status text.** On approval, or any status change, the test plan's Summary and open questions (and a spec's equivalent notes) are updated before or together with the status line, so nothing still reads as draft and the approved-document hook (D-081) doesn't refuse the edit afterwards.
 - **Date:** 2026-12-19
+
+## Release 1.1.0
+
+Asked for by the user on 2026-12-25. The user confirmed that tech specs are optional but suggested by default, and that storage belongs in them. The details below are Claude's suggestions.
+
+### D-084 Stubs that do nothing
+- **Question:** (Asked by the user.) Tests run before the feature exists. How should they fail? The user suggested ViewModel methods without any functionality, filled in by the implementer.
+- **Answer:** As the user suggested. An action (returns nothing) gets an empty body, state holds a plain initial value, and an event stream never emits, so tests reach their assertions and fail there. A function that must return a result still throws "not implemented", because a made-up value could be mistaken for real behavior. Where that error can't be caught and ends the whole test run (Swift's `fatalError`, a Go `panic`; found when trying it on a Swift project), it returns a marked placeholder no test expects instead, and never gains an error in its signature. Every stub keeps the `Trestle stub` marker, now the only sign of an empty one. Tests need a time limit so none hangs waiting for a stub. Changes D-043.
+- **Tests that pass against an empty stub** ("nothing changes when X") are reported as "passes already", never counted as red. The test designer avoids them where the rule allows, and the verifier checks them more closely, because they were never seen to fail.
+- **Date:** 2026-12-25
+
+### D-085 Technical specs
+- **Question:** (Asked by the user.) The spec covers the feature flow only. Can there be a platform-specific technical spec, for example with the ViewModel structure on Android?
+- **Answer:** Yes, a `tech-spec-writing` skill, always with the developer, so there is no agent for it. Structure only: behavior stays in the spec and is referred to by ID. Order: spec, tech spec, test plan, tests, implementation. The skill stays stack-agnostic (D-004): patterns come from the project's standards and code, and Android appears only as an example.
+- **Optional, suggested by default.** `build-feature` asks once per feature, unless `tech_specs: off`. A feature that already has a test plan is never asked, so existing projects work unchanged and this is a minor release (D-082).
+- **Precedence:** the spec decides behavior, hard standards decide code rules, the tech spec decides structure within both. An exception to a standard, or a new library, recorded in an approved tech spec counts as approved by the developer.
+- **Date:** 2026-12-25
+
+### D-086 Tech spec files, IDs and lifecycle
+- **Question:** (Claude's suggestion.) What are the files called, and how are they tracked?
+- **Answer:** `<name>.<platform>.tech.md` next to the spec, one per platform. The first idea, `login.android.md`, looked like a spec of its own to the skills that search the spec folder; the `.tech.md` ending works like `.testplan.md`. Statuses are those of a test plan: draft, approved, outdated (the spec moved past its `spec_version`). A test plan lists the tech specs it uses, with versions, in `tech_specs`. Parts get `TECH-<AREA>-NNN`, numbered across all tech specs in the area. They need no tests, because the verifier checks them by reading the code, except data migrations.
+- **Date:** 2026-12-25
+
+### D-087 Storage: spec or tech spec
+- **Question:** (Asked by the user.) Do local storage and SQLite tables go in the tech spec?
+- **Answer:** Yes: tables, columns, keys, indexes, DAOs, migration steps, and preference or cache keys. The spec (feature flow or data model) keeps what a user or caller would notice, such as "the selected date survives a restart", "names must be unique" or what happens to existing data after an update. An API's contract stays in the spec, because its callers depend on it. The data model template was reworded to match; existing data model specs stay valid.
+- **Date:** 2026-12-25
+
+### D-088 Confirming the tech spec before implementing
+- **Question:** (Asked by the user.) Should the implementer check for a tech spec before it starts?
+- **Answer:** Yes, it confirms once, before starting, whether there is a tech spec it should refer to. In the developer's session the implementation skill asks. The `implementer` agent can't ask questions, so `build-feature` asks before handing over and records the answer in the progress note. With `tech_specs: off` and none found, nobody asks (Claude's suggestion).
+- **Date:** 2026-12-25
 
 ## Platform facts checked (2026-12-19, code.claude.com/docs)
 - Only `name` is required in `plugin.json`. `version` pins users until bumped.

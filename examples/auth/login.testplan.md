@@ -2,6 +2,8 @@
 title: Sign in with email test plan
 spec: auth/login.md
 spec_version: 1.0
+tech_specs:
+  - auth/login.android.tech.md 1.0
 area: auth
 area_code: AUTH
 status: approved
@@ -45,6 +47,7 @@ Example project: unit tests next to the code under `src/test`, a fake for each o
 #### T-AUTH-001 Empty email shows the required message
 - **Covers:** VAL-AUTH-001, UI-AUTH-001
 - **Level:** unit · **Priority:** must
+- **Under test:** `SignInViewModel.onSignInTapped()`, `state.emailError`
 - **Given** the email is empty and the password is `correct-horse`
 - **When** Sign in is tapped
 - **Then** the email error is "Enter your email address", the password has no error, and no request is sent
@@ -55,6 +58,7 @@ Example project: unit tests next to the code under `src/test`, a fake for each o
 #### T-AUTH-002 Malformed email shows the format message
 - **Covers:** VAL-AUTH-002, REQ-AUTH-002
 - **Level:** unit · **Priority:** must
+- **Under test:** `SignInViewModel.onSignInTapped()`, `state.emailError`
 - **Given** a password of 8 characters
 - **When** Sign in is tapped with each email below
 - **Then** `a@b`, `@b.com` and `ab.com` show "Enter a valid email address"; `  a@b.com  ` shows no error and is sent as `a@b.com`
@@ -64,6 +68,7 @@ Example project: unit tests next to the code under `src/test`, a fake for each o
 #### T-AUTH-003 Password length boundary
 - **Covers:** VAL-AUTH-003
 - **Level:** unit · **Priority:** must
+- **Under test:** `SignInViewModel.onSignInTapped()`, `state.passwordError`
 - **Given** a valid email
 - **When** Sign in is tapped with a 7-character and then an 8-character password
 - **Then** 7 characters shows "Password must be at least 8 characters"; 8 characters shows no error
@@ -75,6 +80,7 @@ Example project: unit tests next to the code under `src/test`, a fake for each o
 #### T-AUTH-004 Success saves the token and opens Home
 - **Covers:** REQ-AUTH-001, STATE-AUTH-005
 - **Level:** unit · **Priority:** must
+- **Under test:** `SignInViewModel.onSignInTapped()`, `events`, with the real `DefaultSessionRepository`
 - **Given** valid fields and a server that answers 200 with token `tok-123`
 - **When** Sign in is tapped
 - **Then** secure storage holds `tok-123` and the navigation event is "open Home"
@@ -83,6 +89,7 @@ Example project: unit tests next to the code under `src/test`, a fake for each o
 #### T-AUTH-005 Sending disables the form and shows progress
 - **Covers:** STATE-AUTH-002, STATE-AUTH-004
 - **Level:** unit · **Priority:** must
+- **Under test:** `SignInViewModel.onSignInTapped()`, `state.isSending`
 - **Given** valid fields and a server that has not answered yet
 - **When** Sign in is tapped
 - **Then** the state is Sending: fields disabled, progress shown, one request sent
@@ -91,6 +98,7 @@ Example project: unit tests next to the code under `src/test`, a fake for each o
 #### T-AUTH-006 A second tap while sending sends nothing
 - **Covers:** REQ-AUTH-003
 - **Level:** unit · **Priority:** must
+- **Under test:** `SignInViewModel.onSignInTapped()`
 - **Given** a request in progress
 - **When** Sign in is tapped again
 - **Then** the server has received exactly one request
@@ -99,6 +107,7 @@ Example project: unit tests next to the code under `src/test`, a fake for each o
 #### T-AUTH-007 Saved token skips the sign-in screen
 - **Covers:** REQ-AUTH-004
 - **Level:** unit · **Priority:** must
+- **Under test:** `AppStart.firstScreen()`
 - **Given** secure storage already holds a token
 - **When** the app decides its first screen
 - **Then** it is Home, not sign-in
@@ -109,6 +118,7 @@ Example project: unit tests next to the code under `src/test`, a fake for each o
 #### T-AUTH-008 Wrong email or password
 - **Covers:** ERR-AUTH-001, STATE-AUTH-003, STATE-AUTH-006, SEC-AUTH-001
 - **Level:** unit · **Priority:** must
+- **Under test:** `SignInViewModel.onSignInTapped()`, `state`, with the real `DefaultSessionRepository`
 - **Given** valid fields
 - **When** the server answers 401, once for an unknown email and once for a wrong password
 - **Then** both show "Email or password is incorrect", the email keeps its value, the password field is empty, and nothing is saved
@@ -117,6 +127,7 @@ Example project: unit tests next to the code under `src/test`, a fake for each o
 #### T-AUTH-009 No network or timeout
 - **Covers:** ERR-AUTH-002, STATE-AUTH-001, STATE-AUTH-006
 - **Level:** unit · **Priority:** must
+- **Under test:** `SignInViewModel.onSignInTapped()`, `state`, with the real `DefaultSessionRepository`
 - **Given** valid fields
 - **When** the server fails with no network, and then does not answer within 15 seconds
 - **Then** both show "Can't reach the server. Check your connection and try again.", the form is back to editable, and nothing is saved
@@ -126,14 +137,17 @@ Example project: unit tests next to the code under `src/test`, a fake for each o
 #### T-AUTH-010 The password is never saved or logged
 - **Covers:** REQ-AUTH-005
 - **Level:** unit · **Priority:** must
+- **Under test:** `SignInViewModel.onSignInTapped()`, with the real `DefaultSessionRepository`
 - **Given** a full sign-in, once succeeding and once failing
 - **When** it finishes
 - **Then** neither secure storage nor the captured log output contains the password text
 - **Fakes:** server, secure storage, logger (captures lines)
+- **Notes:** Passes before the feature is built, because nothing is saved or logged yet
 
 #### T-AUTH-011 Only the failing field shows an error
 - **Covers:** UI-AUTH-001
 - **Level:** unit · **Priority:** should
+- **Under test:** `SignInViewModel.onSignInTapped()`, `state`
 - **Given** a valid email and a 3-character password
 - **When** Sign in is tapped
 - **Then** only the password shows an error
@@ -143,6 +157,7 @@ Example project: unit tests next to the code under `src/test`, a fake for each o
 #### T-AUTH-012 The screen shows the logic's state
 - **Covers:** STATE-AUTH-001, STATE-AUTH-002, STATE-AUTH-003, UI-AUTH-001
 - **Level:** integration · **Priority:** must
+- **Under test:** `SignInScreen`
 - **Given** the real sign-in screen with a fake server
 - **When** the person signs in with a wrong password, then with the right one
 - **Then** the error text appears under the form, then the progress indicator, then Home
