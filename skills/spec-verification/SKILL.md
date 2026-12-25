@@ -30,7 +30,9 @@ Find the spec and its test plan:
 - **A spec path was given:** use the `<name>.testplan.md` next to it.
 - **Nothing was given:** look in `<spec_dir>` for a spec matching the description. With the developer, confirm it in one line; delegated, if you can't find exactly one, stop and say so.
 
-Note both statuses and versions. Don't stop on a `draft` or `outdated` one; report it at the top, because a verification against a draft spec or an outdated plan proves less.
+Look next to the spec for tech specs too (`<name>.<platform>.tech.md`). They are optional; with none, skip every tech spec check below and say "no tech spec" in the report.
+
+Note every status and version. Don't stop on a `draft` or `outdated` one (a plan or tech spec is also outdated when its `spec_version` is older than the spec's version); report it at the top, because a verification against a draft spec or an outdated plan proves less.
 
 If a `<spec-name>.trestle-run.md` progress note exists next to the spec, read it: it lists the test files and their snapshots after the tests were written.
 
@@ -39,6 +41,8 @@ If a `<spec-name>.trestle-run.md` progress note exists next to the spec, read it
 From the spec, list every ID (`REQ-`, `VAL-`, `ERR-`, `STATE-`, `UI-`, `PERF-`, `SEC-` and any project prefixes), skipping those marked removed or deprecated. For each, note what it requires in checkable terms: exact messages, values, limits, states and transitions.
 
 From the plan, note for each spec ID its test IDs, or that it is "checked by hand".
+
+From each tech spec, list every `TECH-` ID that isn't removed, with the names, signatures, state, tables, migrations and locations it fixes.
 
 ## Step 3: Find and run the tests
 
@@ -57,7 +61,7 @@ For each spec ID, find the code that carries it out (search for the ID in commen
 
 - **Does the code do exactly what the rule says** for every input, not just the test data? Compare messages, limits, boundaries (is it `<` or `<=`?), states, transitions and error handling with the spec's wording.
 - **Is there a special case for test inputs**, a hard-coded result, or a check for "under test"? That is a fake pass.
-- **Does a test for this ID actually check the rule?** A test that asserts too little (only that no error was thrown, only one of three conditions) covers the ID in name only.
+- **Does a test for this ID actually check the rule?** A test that asserts too little (only that no error was thrown, only one of three conditions) covers the ID in name only. Look hardest at tests that passed before the feature was built (the progress note lists them): they were never seen to fail, so check that breaking the rule in the code would make them fail.
 
 Then look the other way: read the feature's new and changed code and list **behavior the spec doesn't ask for**: extra validations, states, fields, endpoints, messages or side effects. Plain plumbing (wiring, logging the project always does, small refactors the feature needed) is fine; note it only if it changes what a user or caller sees.
 
@@ -65,10 +69,11 @@ For IDs the plan marks "checked by hand" (look and feel, performance on a real d
 
 ## Step 5: Other checks
 
-- **Stubs:** search the production code for `Trestle stub`. Any left is a finding.
+- **Stubs:** search the production code for `Trestle stub`. Any left is a finding. An empty method or a state that never changes, where the spec asks for behavior, is one too, even without the marker.
+- **Tech spec:** for each `TECH-` ID, find the part in the code and compare it with what the tech spec fixes. Note parts that are missing, or differ in name, signature, state, storage, wiring or place, and new classes, tables or libraries others depend on that it doesn't mention. Private helpers aren't a finding. A migration must have its test, or its check by hand. A **structure difference** fails the feature unless the developer accepted it (the progress note says so): either the code or the tech spec has to change.
 - **Test files:** if the progress note has snapshots, compare each test file with its blob (with git: `git hash-object <file>`) and look for test files added or deleted since. Without a note, use git to list test files changed since the commit the run started from, if you can tell; otherwise say this couldn't be checked.
 - **Checks:** run the commands in `check_command` and note problems in the feature's files.
-- **Standards:** if `.trestle.yml` lists `standards` docs, read each one and check the feature's new and changed code, tests included, against every rule that applies to it (skip retired and moved rules). For each rule broken, note the rule ID, the file and line, and what breaks it. A broken hard rule ("must", "never", or a plain instruction) is a **standards failure**; a broken "prefer" rule is a **warning**, unless the change states a reason. A comment `// Exception to <ID>: <why>` at the place, or an exception listed in the progress note, is an **exception**: report it as approved if the progress note or the developer approved it, and as needing approval if it says `(needs approval)` or isn't recorded. Existing code the feature didn't touch is out of scope, even if it breaks a rule. If a rule seems wrong for this case, say so; never suggest editing the standard yourself.
+- **Standards:** if `.trestle.yml` lists `standards` docs, read each one and check the feature's new and changed code, tests included, against every rule that applies to it (skip retired and moved rules). For each rule broken, note the rule ID, the file and line, and what breaks it. A broken hard rule ("must", "never", or a plain instruction) is a **standards failure**; a broken "prefer" rule is a **warning**, unless the change states a reason. A comment `// Exception to <ID>: <why>` at the place, or an exception listed in the progress note or an approved tech spec, is an **exception**: report it as approved if one of those or the developer approved it, and as needing approval if it says `(needs approval)` or isn't recorded. Existing code the feature didn't touch is out of scope, even if it breaks a rule. If a rule seems wrong for this case, say so; never suggest editing the standard yourself.
 - **Coverage:** run `coverage_command` if there is one, and report line coverage of the new and changed code against `coverage_target`. Name the uncovered lines that matter (an uncovered branch is often behavior the spec didn't ask for, or a rule a test misses). If coverage can't be measured, say why.
 
 ## Verdicts
@@ -83,7 +88,7 @@ Give each spec ID one verdict:
 - **By hand:** checked by hand per the plan (say what to check).
 - **Not run:** its tests couldn't run here (say why).
 
-The feature **passes** only when every ID is verified or by hand, no stub remains, no test file changed, there is no behavior the spec doesn't ask for, and no hard standard is broken without an approved exception. Standards warnings are reported but don't fail the feature. Coverage under the target is reported but doesn't fail the feature on its own.
+The feature **passes** only when every ID is verified or by hand, no stub remains, no test file changed, there is no behavior the spec doesn't ask for, no hard standard is broken without an approved exception, and the code matches the tech spec where there is one. Standards warnings are reported but don't fail the feature. Coverage under the target is reported but doesn't fail the feature on its own.
 
 ## Finishing
 
@@ -93,11 +98,12 @@ With the developer: give the report below, briefly, and suggest the next step fo
 
 Delegated: return the report in this order, and nothing else:
 
-1. The spec and plan paths, statuses and versions, and the overall result: passes, or the number of gaps.
+1. The spec, tech spec and plan paths, statuses and versions, and the overall result: passes, or the number of gaps.
 2. A table of every spec ID with its verdict, its test IDs and a few words of detail for anything not verified.
 3. Rules the code doesn't follow and weak tests, each with the spec ID, file and line, and what's wrong.
 4. Behavior the spec doesn't ask for, each with the file and line and what it does.
 5. Tests: missing planned tests, tests not in the plan, and results per level (passing, failing, not run and why).
 6. Standards: failures, exceptions (approved or needing approval) and warnings, each with the rule ID, file and line, and what's wrong (or "no standards docs").
-7. Leftover stubs, changed test files (or "couldn't check" and why), new check problems, and coverage of new and changed lines against the target (or "not measured" and why).
-8. Anything you assumed (settings, commands, where the feature's code is).
+7. Tech spec: each `TECH-` ID that is missing or differs, with the file and line, and structure it doesn't mention (or "matches", or "no tech spec").
+8. Leftover stubs, changed test files (or "couldn't check" and why), new check problems, and coverage of new and changed lines against the target (or "not measured" and why).
+9. Anything you assumed (settings, commands, where the feature's code is).

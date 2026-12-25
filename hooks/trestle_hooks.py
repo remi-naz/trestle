@@ -21,6 +21,7 @@ import sys
 IMPLEMENTER = "trestle:implementer"
 TEST_WRITER = "trestle:test-writer"
 RUN_NOTE_SUFFIX = ".trestle-run.md"
+TECH_SPEC_SUFFIX = ".tech.md"
 
 # Common test file and folder names across stacks. Used only to stop the
 # implementer agent, which must never edit a test, when no progress note lists
@@ -320,9 +321,10 @@ def guard_specs(data):
     - Agents never edit a spec, never edit a progress note, and never set a
       spec or test plan to approved: only the developer approves, in their
       own session.
-    - An approved or implemented spec, or an approved test plan, may change
-      only if the change sets a new status, or touches nothing but its
-      Changelog section.
+    - An approved or implemented spec, or an approved tech spec or test
+      plan, may change only if the change sets a new status, or touches
+      nothing but its Changelog section.
+    - A tech spec (*.tech.md) counts as a spec for agents.
     """
     path = target_file(data)
     if not path:
@@ -335,6 +337,7 @@ def guard_specs(data):
     is_note = path.endswith(RUN_NOTE_SUFFIX)
     is_plan = path.endswith(".testplan.md")
     is_spec = is_spec_file(root, path)
+    is_tech = path.endswith(TECH_SPEC_SUFFIX)
     if not (is_note or is_plan or is_spec):
         return
 
@@ -349,9 +352,10 @@ def guard_specs(data):
     if agent and is_spec:
         pre_tool_decision(
             "deny",
-            f"Trestle: {relpath} is a spec. Agents never change a spec; specs "
-            "change only through the spec-writing skill with the developer. "
-            "Report the problem with the spec in your summary instead.",
+            f"Trestle: {relpath} is a {'tech spec' if is_tech else 'spec'}. Agents "
+            "never change one; it changes only through the "
+            f"{'tech-spec-writing' if is_tech else 'spec-writing'} skill with the "
+            "developer. Report the problem with it in your summary instead.",
         )
         return
 
@@ -381,6 +385,13 @@ def guard_specs(data):
             "to draft first (the test-design skill does this when its spec "
             "changed), list the test IDs added, changed and removed in its "
             "Changelog, and have the developer approve it again."
+        )
+    elif is_tech:
+        reason = (
+            f"Trestle: {relpath} is an approved tech spec. It only changes "
+            "through the tech-spec-writing skill: set its status back to draft "
+            "first, then make the change and list the added, changed and removed "
+            "IDs in its Changelog, and have the developer approve it again."
         )
     else:
         reason = (

@@ -1,6 +1,6 @@
 ---
 name: test-writing
-description: Write the test code for an approved Trestle test plan, so every planned test exists, is named with its test ID and spec IDs (like T-AUTH-004 VAL-AUTH-002), and fails for the right reason before the feature is built. Adds only the smallest stubs needed for tests to compile. Use when the developer wants to write, generate or update the tests from a test plan (a .testplan.md file), or to get a feature to the red phase of test-driven development.
+description: Write the test code for an approved Trestle test plan, so every planned test exists, is named with its test ID and spec IDs (like T-AUTH-004 VAL-AUTH-002), and fails for the right reason before the feature is built. Adds only the smallest stubs needed for tests to compile and run: methods that do nothing yet, for the implementer to fill in. Use when the developer wants to write, generate or update the tests from a test plan (a .testplan.md file), or to get a feature to the red phase of test-driven development.
 ---
 
 # Test writing
@@ -22,7 +22,7 @@ Work out which way you run from your situation: if you were handed a task by ano
 
 1. **The plan is the contract.** Write exactly the tests the plan describes: its Given, When and Then, its fakes and its data. Don't add tests the plan doesn't have, and don't weaken an expected result to make a test easier.
 2. **Never edit the plan or the spec.** If a planned test is impossible or looks wrong, skip it and report it (see "Tests you can't write").
-3. **Never implement the feature.** The only production code you may add is stubs (see Step 5). Never make a test pass by writing real behavior.
+3. **Never implement the feature.** The only production code you may add is stubs (see Step 5): declarations with no behavior in them. Never make a test pass by writing real behavior.
 4. **Every test carries its IDs** in its name (see Step 4), so anyone can search the code for a test or spec ID.
 5. **Follow the project.** Use the project's test frameworks, fakes, folders and naming. Add a new test library only if the project has none for that level, and ask first (delegated: use the stack's most common one and note it).
 6. **Stay inside the test code.** Apart from stubs, write only in the project's test folders.
@@ -59,6 +59,8 @@ test_command:                 # how to run tests, per level; {tests}, if present
 - **Nothing was given:** look in `<spec_dir>` for a plan matching what the developer describes and confirm it in one line. If there is no plan, say the tests must be designed first (with the test-design skill) and stop.
 
 Read the spec the plan's `spec:` points to as well, for exact messages, values and names the tests must use.
+
+Then look next to the spec for **tech specs** (`<name>.<platform>.tech.md`, one per platform). They are optional. If there is one, take every class name, signature, state field, initial value and file location from it, for the tests and for the stubs. If there is none, work these out from the plan, the spec and the existing code. A tech spec that is `draft`, or whose `spec_version` is older than the spec's version, or that is newer than the version in the plan's `tech_specs`, isn't settled: with the developer, say so and ask whether to finish it first; delegated, stop and report it.
 
 Check the plan's `status`:
 
@@ -125,20 +127,46 @@ You may create shared test helpers (fakes, builders, fixtures) when **two or mor
 
 Tests for a feature that doesn't exist yet often refer to classes, functions or endpoints that aren't there. In a compiled language (Kotlin, Java, Swift, Go, Rust, C#, TypeScript with type checks ...) that stops every test from compiling.
 
-Add the **smallest possible stubs** to the production code:
+Add the **smallest possible stubs** to the production code: only the names and signatures the tests need (a class, a constructor, a function, an enum with its values, a data type with its fields), with no behavior behind them. The tests then compile, run all the way to their assertions, and fail because the feature isn't there yet. The implementer fills the stubs in later.
 
-- Only the names and signatures the tests need: a class, a function, a constructor, an enum with its values, a data type with its fields.
-- Each body throws a "not implemented" error, and carries a marker comment naming the tests that need it:
+What goes in a stub depends on what the member does:
 
-  ```kotlin
-  // Trestle stub: T-AUTH-004, T-AUTH-005
-  class LoginValidator {
-      fun validate(password: String): ValidationResult = TODO("Trestle stub")
-  }
-  ```
+| The member | Its stub | How the test fails |
+|---|---|---|
+| **An action**: returns nothing, and its effect shows elsewhere (`onDateSelected()`, `save(item)`, a screen that draws itself) | An empty body. It does nothing and doesn't throw | The assertion: the state, event or call it expects never came |
+| **State the tests read** (a UI state, a property, a stream of states) | A plain initial value that never changes: the one the tech spec or spec names, otherwise the emptiest valid one | The assertion: the state is still the initial one |
+| **A stream of one-off events** (navigation, messages) | A stream that never emits | The assertion, or the test's own time limit |
+| **A function that returns a result** (`validate(password)`, `load(id)`) | Throws "not implemented" | The "not implemented" error |
 
-- Put a stub where the real code will live, following the project's layout and the names the spec or plan uses.
-- Never put logic in a stub, never return a made-up value to make a test pass, and never change existing production code, except to add a missing signature the tests need. If a test seems to need a change to existing behavior, report it instead.
+A function that returns a result always throws, because any value you made up could be mistaken for real behavior. The one exception is a language where that error can't be caught and ends the whole test run, hiding every other result (Swift's `fatalError`, a Go `panic`). There, return a placeholder that is plainly not an answer and differs from what every test expects (`"Trestle stub"`, `-1`, an empty value), so the test fails on its assertion. Never add an error to the signature that the real function wouldn't have (`throws`, an extra error result): the tests would be written around it, and the implementer can't change them.
+
+An action doesn't throw, because an exception there can crash the test before it checks anything. Constructors and initializers never throw and never start work.
+
+For example, on Android:
+
+```kotlin
+// Trestle stub: T-AUTH-001, T-AUTH-004, T-AUTH-005
+class SignInViewModel(private val auth: AuthRepository) : ViewModel() {
+    val state: StateFlow<SignInUiState> = MutableStateFlow(SignInUiState()) // Trestle stub
+    val events: Flow<SignInEvent> = emptyFlow() // Trestle stub
+    fun onSignInTapped() { /* Trestle stub */ }
+}
+
+// Trestle stub: T-AUTH-003
+class PasswordRule {
+    fun check(password: String): PasswordResult = TODO("Trestle stub")
+}
+```
+
+Rules for stubs:
+
+- **Mark every one.** A comment above the declaration names the tests that need it, and every member with a stub body or value carries `Trestle stub` too. An empty body gives no other sign that it is unfinished, and the implementer finds its work by searching for this marker.
+- An interface has no bodies, so declare it in full, with the marker above it. The tests' fakes implement it; stub a real implementation only if a test uses it.
+- Put a stub where the real code will live: the place the tech spec gives, otherwise the project's layout and the names the spec or plan uses.
+- Never put logic in a stub, and never choose a value to make a test pass. The initial state is the state before anything happens, not the one a test hopes for.
+- Never change existing production code, except to add a missing signature the tests need, stubbed the same way. If a test seems to need a change to existing behavior, report it instead.
+
+**A test must not hang on a stub.** A test that waits for a state or an event that never comes needs a short time limit, so it fails instead of running forever. Use the test framework's own (many have one built in) or the project's usual way.
 
 In a language that runs without compiling (Python, JavaScript, Ruby ...), you usually need no stubs: a missing function fails the test at run time. Add a stub only if the project's setup can't even load the tests without it, and treat it the same way.
 
@@ -150,19 +178,28 @@ Run each batch with the `test_command` for its level from `.trestle.yml`, exactl
 
 **Right reasons** (the test is good):
 
-- an assertion fails because the result is not what the plan expects, or
-- a Trestle stub's "not implemented" error is thrown.
+- an assertion fails because the result is not what the plan expects (an empty stub did nothing, the state is still the initial one),
+- the test's own time limit ran out waiting for a state or event the stub never sends, or
+- a function that returns a result threw its Trestle stub's "not implemented" error (or returned its placeholder, where Step 5 allows one).
 
 **Wrong reasons** (the test is broken, fix it):
 
 - it doesn't compile, or an import or symbol is missing,
 - setup, a fixture or a fake crashes before the When happens,
+- an action's stub, a constructor or an initializer throws (the stub is wrong: see Step 5),
+- the test hangs until something outside it stops the run, or its error ends the run before the other tests report,
 - the test is never found or never runs,
 - it fails because of something outside the test (a missing device, a port in use, a wrong command).
 
 Fix every test that fails for a wrong reason, then run again. If you can't fix one after a few tries, or the cause is outside the tests (no emulator, no database), report it as blocked with the error.
 
-**A test that passes before the feature is built** is a warning: the behavior may already exist, or the test may not check what the plan says. Re-read the test against the plan. If the test is right, keep it and report it as "passes already" so the developer can decide.
+**A test that passes before the feature is built** is not red. Never count it as failing for the right reason; list it separately as **passes already**, with which of these it is:
+
+- **Passes against an empty stub.** The test checks that something does *not* happen ("a disabled date changes nothing", "nothing is saved on an error", the initial state), and a stub that does nothing satisfies it. The test is right and starts to matter once the feature is built. Check that it does exactly what the plan's Given says first: if the Given needs real behavior ("a date is already selected") and the test asserts it was reached, the test fails now, as it should. Don't add checks the plan doesn't have just to turn it red.
+- **The behavior already exists** in the project's code.
+- **The test doesn't check what the plan says.** Fix it and run again. A common case: a test that expects an error passes on the stub's own "not implemented" error, because it accepts any error. Make it check the exact error the plan names.
+
+Keep the tests of the first two kinds and report them, so the developer can decide.
 
 Also check that your tests didn't break anything: tests that passed before you started (Step 3) must still pass, apart from tests whose code your stubs replaced. Report any that now fail.
 
@@ -184,7 +221,8 @@ Before you finish, check:
 
 - every test you were asked to write exists, or is listed as skipped or blocked,
 - every test name carries its test ID and spec IDs,
-- every test fails for a right reason, or is reported as passing already or blocked,
+- every test fails for a right reason, or is reported as passing already (and why) or blocked,
+- no action stub throws, no result is made up (apart from the marked placeholders Step 5 allows), and every stub carries the `Trestle stub` marker,
 - no file outside the test folders changed except stubs,
 - `.trestle.yml` has the test commands you used.
 
@@ -194,7 +232,7 @@ Delegated: return a short summary in this order, and nothing else:
 
 1. The plan's path and status, and which tests you were asked to write (all, or which ones).
 2. Tests written, per level, with the files they are in.
-3. The red state: how many fail for a right reason; any that pass already, and any that are blocked, each with the reason.
+3. The red state: how many fail for a right reason; any that pass already (against an empty stub, or because the behavior exists), and any that are blocked, each with its test ID and the reason. Never add these to the red count.
 4. Tests skipped, each with the reason and a suggested fix to the plan.
-5. Stubs added, each with its file and the tests that need it, and any shared helpers created.
+5. Stubs added, each with its file and the tests that need it, any shared helpers created, and the tech spec they follow (or "no tech spec"), with any name or signature in it the tests couldn't use and why.
 6. Anything you assumed (missing settings, the test layout or command for a project with no tests, a new test library).
