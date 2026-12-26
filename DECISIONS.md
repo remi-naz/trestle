@@ -518,7 +518,7 @@ Asked for by the user on 2026-12-26, after a test of 1.1.0 with 72 prompts in re
 
 ### D-090 Releases by workflow
 - **Question:** (Asked by the user, who has a similar workflow in an Android project.) Can the release steps be automated?
-- **Answer:** Yes: a manual `Release` workflow (`.github/workflows/release.yml`, with `.github/scripts/release.py`) that takes the bump type and does D-082's steps: a release pull request with the version bump and the closed changelog, merged through the API so GitHub signs it, then the tag, the GitHub release and the plugin-basket pin pull request. It needs a GitHub App and two secrets, set up once (`.github/RELEASING.md`). Tags are no longer signed by hand (Claude's suggestion).
+- **Answer:** Yes: a manual `Release` workflow (`.github/workflows/release.yml`, with `.github/scripts/release.py`) that takes the bump type and does D-082's steps: a release pull request with the version bump and the closed changelog, merged through the API so GitHub signs it, then the tag, the GitHub release and the plugin-basket pin pull request. It needs a GitHub App and two secrets, set up once (`.github/RELEASING.md`). Tags are no longer signed by hand (Claude's suggestion). The App is the user's existing PR combi bot, so the secrets keep its names, `PR_COMBI_BOT_CLIENT_ID` and `PR_COMBI_BOT_PRIVATE_KEY` (the user asked, 2026-12-26).
 - **Date:** 2026-12-26
 
 ## Components in tech specs
