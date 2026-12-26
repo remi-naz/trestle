@@ -4,7 +4,7 @@ Spec-driven, test-first development for coding agents, built for [Claude Code](h
 
 Trestle helps you build software in a fixed order: write a detailed spec where every rule has a stable ID (like `REQ-AUTH-003`), design the tests from that spec, write tests that fail for the right reason, then implement until they pass without touching the tests. A verifier checks the result against every rule. It works with any language or stack.
 
-> **Status:** 1.1.0, stable. See the [changelog](CHANGELOG.md).
+> **Status:** 1.2.0, stable. See the [changelog](CHANGELOG.md).
 
 ## Quick start
 

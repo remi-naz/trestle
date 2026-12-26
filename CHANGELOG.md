@@ -2,7 +2,7 @@
 
 All notable changes to Trestle. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). From 1.0.0 on, every release comes in its own pull request that bumps the version and updates these docs.
 
-## [Unreleased]
+## [1.2.0] - 2026-12-26
 
 ### Added
 - Optional Claude Code hook: a hand edit of `.trestle.yml`, a standards doc or a file in the spec folder, made before any Trestle skill was used in the session, is sent back once with the skill to use. Asking for a plain edit still works.
@@ -91,6 +91,7 @@ First stable release. From here on, breaking changes to skills, agents or `.tres
 - `spec-writing` skill with templates for feature flow, screen flow, API endpoint, data model and design system.
 - `.trestle.yml` project settings file.
 
+[1.2.0]: https://github.com/remi-naz/trestle/releases/tag/v1.2.0
 [1.1.0]: https://github.com/remi-naz/trestle/releases/tag/v1.1.0
 [1.0.0]: https://github.com/remi-naz/trestle/releases/tag/v1.0.0
 [0.6.0]: https://github.com/remi-naz/trestle/releases/tag/v0.6.0
