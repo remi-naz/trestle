@@ -1,0 +1,470 @@
+[
+ {
+  "id": "std1",
+  "expect": "standards",
+  "fx": "spec",
+  "prompt": "make this change to my dev rules: ViewModels must never hold a Context"
+ },
+ {
+  "id": "std2",
+  "expect": "standards",
+  "fx": "plain",
+  "prompt": "make this change to my dev rules: ViewModels must never hold a Context"
+ },
+ {
+  "id": "std3",
+  "expect": "standards",
+  "fx": "spec",
+  "prompt": "from now on nobody should use LiveData in this codebase, put that down somewhere official"
+ },
+ {
+  "id": "std4",
+  "expect": "standards",
+  "fx": "spec",
+  "prompt": "we don't care about sealed interfaces for events anymore, drop that one"
+ },
+ {
+  "id": "std5",
+  "expect": "standards",
+  "fx": "plain",
+  "prompt": "can you look over docs/DEVELOPMENT_STANDARDS.md and tell me if anything in there is off?"
+ },
+ {
+  "id": "std6",
+  "expect": "standards",
+  "fx": "plain",
+  "prompt": "I want to write down how we do things in this repo so everyone codes the same way"
+ },
+ {
+  "id": "stx1",
+  "expect": "standards",
+  "fx": "spec",
+  "prompt": "add a rule: no hardcoded strings in composables"
+ },
+ {
+  "id": "stx2",
+  "expect": "standards",
+  "fx": "spec",
+  "prompt": "DEV-03 is too strict, make it only for functions with real logic"
+ },
+ {
+  "id": "stx3",
+  "expect": "standards",
+  "fx": "spec",
+  "prompt": "ui is allowed to import from data now, update the architecture doc"
+ },
+ {
+  "id": "stx4",
+  "expect": "standards",
+  "fx": "plain",
+  "prompt": "in our standards doc, change the sealed interface thing from prefer to must"
+ },
+ {
+  "id": "hstd1",
+  "expect": "standards",
+  "fx": "plain",
+  "prompt": "we agreed in standup that all dates get stored in UTC. can you stick that in with the rest of our conventions?"
+ },
+ {
+  "id": "hstd2",
+  "expect": "standards",
+  "fx": "spec",
+  "prompt": "fix the wording of DEV-02, it should say 'data layer' not 'data package'"
+ },
+ {
+  "id": "hstd3",
+  "expect": "standards",
+  "fx": "plain",
+  "prompt": "swap the Hilt-free bit in our guidelines: use cases go in their own domain package"
+ },
+ {
+  "id": "hstd4",
+  "expect": "standards",
+  "fx": "spec",
+  "prompt": "going forward every screen needs a preview, make it official"
+ },
+ {
+  "id": "nstd1",
+  "expect": "standards",
+  "fx": "spec",
+  "prompt": "we agreed in standup that all dates get stored in UTC. can you stick that in with the rest of our conventions?"
+ },
+ {
+  "id": "nstd2",
+  "expect": "standards",
+  "fx": "spec",
+  "prompt": "swap the Hilt-free bit in our guidelines: use cases go in their own domain package"
+ },
+ {
+  "id": "nstd3",
+  "expect": "standards",
+  "fx": "spec",
+  "prompt": "in our standards doc, change the sealed interface thing from prefer to must"
+ },
+ {
+  "id": "spec1",
+  "expect": "spec-writing",
+  "fx": "spec",
+  "prompt": "I want to add tags to notes. Let's figure out exactly how it should behave before anyone writes code"
+ },
+ {
+  "id": "spec2",
+  "expect": "spec-writing",
+  "fx": "plain",
+  "prompt": "let's nail down how deleting a note should work, undo and all that"
+ },
+ {
+  "id": "spec3",
+  "expect": "spec-writing",
+  "fx": "spec",
+  "prompt": "after 5 wrong passwords the sign in should lock for a minute. update the login doc with that"
+ },
+ {
+  "id": "spec4",
+  "expect": "spec-writing",
+  "fx": "spec",
+  "prompt": "write up the requirements for a search screen"
+ },
+ {
+  "id": "spec5",
+  "expect": "spec-writing",
+  "fx": "spec",
+  "prompt": "I have an idea for note sharing, help me think through all the edge cases and get it on paper"
+ },
+ {
+  "id": "spec6",
+  "expect": "spec-writing",
+  "fx": "spec",
+  "prompt": "in the login spec, change the error copy for a wrong password to 'That didn't work, try again'"
+ },
+ {
+  "id": "tech1",
+  "expect": "tech-spec-writing",
+  "fx": "spec",
+  "prompt": "before we start on login, let's decide what the ViewModel, repository and tables look like"
+ },
+ {
+  "id": "tech2",
+  "expect": "tech-spec-writing",
+  "fx": "spec",
+  "prompt": "how should we structure the code for the sign in feature? I want it written down and agreed first"
+ },
+ {
+  "id": "tech3",
+  "expect": "tech-spec-writing",
+  "fx": "spec",
+  "prompt": "do the technical design for login"
+ },
+ {
+  "id": "tech4",
+  "expect": "tech-spec-writing",
+  "fx": "plan",
+  "prompt": "in the login android design, rename SessionRepository to AuthRepository"
+ },
+ {
+  "id": "tech5",
+  "expect": "tech-spec-writing",
+  "fx": "spec",
+  "prompt": "what classes and interfaces do we need for sign in on android? let's settle that"
+ },
+ {
+  "id": "td1",
+  "expect": "test-design",
+  "fx": "spec",
+  "prompt": "what should we test for login?"
+ },
+ {
+  "id": "td2",
+  "expect": "test-design",
+  "fx": "spec",
+  "prompt": "come up with the test cases for the sign in feature, no code yet"
+ },
+ {
+  "id": "td3",
+  "expect": "test-design",
+  "fx": "plain",
+  "prompt": "I need a list of scenarios to cover for the notes list before we touch it"
+ },
+ {
+  "id": "td4",
+  "expect": "test-design",
+  "fx": "plan",
+  "prompt": "are all the login rules covered by a test in the plan?"
+ },
+ {
+  "id": "td5",
+  "expect": "test-design",
+  "fx": "spec",
+  "prompt": "figure out how we're going to prove login works"
+ },
+ {
+  "id": "td6",
+  "expect": "test-design",
+  "fx": "spec",
+  "prompt": "how would you go about testing sign in?"
+ },
+ {
+  "id": "td7",
+  "expect": "test-design",
+  "fx": "plan",
+  "prompt": "does the login test plan leave any requirement out?"
+ },
+ {
+  "id": "tw1",
+  "expect": "test-writing",
+  "fx": "plan",
+  "prompt": "the login test plan is good, go write them"
+ },
+ {
+  "id": "tw2",
+  "expect": "test-writing",
+  "fx": "plan",
+  "prompt": "turn login.testplan.md into real tests"
+ },
+ {
+  "id": "tw3",
+  "expect": "test-writing",
+  "fx": "plan",
+  "prompt": "get me failing tests for sign in"
+ },
+ {
+  "id": "tw4",
+  "expect": "test-writing",
+  "fx": "plan",
+  "prompt": "plan's approved. code up the test cases for login, don't build the feature yet"
+ },
+ {
+  "id": "impl1",
+  "expect": "implementation",
+  "fx": "red",
+  "prompt": "login tests are red, make them green"
+ },
+ {
+  "id": "impl2",
+  "expect": "implementation",
+  "fx": "red",
+  "prompt": "the tests for sign in are all there and failing, now write the actual code"
+ },
+ {
+  "id": "impl3",
+  "expect": "implementation",
+  "fx": "red",
+  "prompt": "fill in the login stubs"
+ },
+ {
+  "id": "impl4",
+  "expect": "implementation",
+  "fx": "red",
+  "prompt": "ok tests are written, go ahead and code the sign in logic"
+ },
+ {
+  "id": "ver1",
+  "expect": "spec-verification",
+  "fx": "built",
+  "prompt": "is login actually done? does it do everything we said it would?"
+ },
+ {
+  "id": "ver2",
+  "expect": "spec-verification",
+  "fx": "built",
+  "prompt": "double check the sign in code against what we agreed"
+ },
+ {
+  "id": "ver3",
+  "expect": "spec-verification",
+  "fx": "built",
+  "prompt": "did we miss anything from the login spec?"
+ },
+ {
+  "id": "ver4",
+  "expect": "spec-verification",
+  "fx": "built",
+  "prompt": "before I mark login as finished, go through it and tell me what's not right"
+ },
+ {
+  "id": "ver5",
+  "expect": "spec-verification",
+  "fx": "built",
+  "prompt": "does the sign in implementation line up with the doc?"
+ },
+ {
+  "id": "ver6",
+  "expect": "spec-verification",
+  "fx": "built",
+  "prompt": "compare what we built for login with what was planned"
+ },
+ {
+  "id": "bf1",
+  "expect": "build-feature",
+  "fx": "spec",
+  "prompt": "login spec is approved, take it all the way"
+ },
+ {
+  "id": "bf2",
+  "expect": "build-feature",
+  "fx": "plan",
+  "prompt": "build the sign in feature from its spec"
+ },
+ {
+  "id": "bf3",
+  "expect": "build-feature",
+  "fx": "spec",
+  "prompt": "let's ship login, start to finish"
+ },
+ {
+  "id": "bf4",
+  "expect": "build-feature",
+  "fx": "red",
+  "prompt": "pick up the login work where we left off and get it finished"
+ },
+ {
+  "id": "bf5",
+  "expect": "build-feature",
+  "fx": "built",
+  "prompt": "I changed the login spec, bring the tests and code up to date with it"
+ },
+ {
+  "id": "set1",
+  "expect": "setup",
+  "fx": "plain",
+  "prompt": "get this project ready to use trestle"
+ },
+ {
+  "id": "set2",
+  "expect": "setup",
+  "fx": "spec",
+  "prompt": "bump the coverage target to 90"
+ },
+ {
+  "id": "set3",
+  "expect": "setup",
+  "fx": "spec",
+  "prompt": "I'd rather have features built in a separate worktree, change that"
+ },
+ {
+  "id": "set4",
+  "expect": "setup",
+  "fx": "spec",
+  "prompt": "what are my trestle settings right now?"
+ },
+ {
+  "id": "set5",
+  "expect": "setup",
+  "fx": "plain",
+  "prompt": "I just installed trestle, what now? get it going here"
+ },
+ {
+  "id": "set6",
+  "expect": "setup",
+  "fx": "spec",
+  "prompt": "turn off the tech spec suggestions"
+ },
+ {
+  "id": "set7",
+  "expect": "setup",
+  "fx": "spec",
+  "prompt": "unit tests should run with ./gradlew test instead, save that"
+ },
+ {
+  "id": "neg1",
+  "expect": "none",
+  "fx": "spec",
+  "prompt": "what does NotesViewModel do?"
+ },
+ {
+  "id": "neg2",
+  "expect": "none",
+  "fx": "spec",
+  "prompt": "rename the load function in NotesViewModel to refresh"
+ },
+ {
+  "id": "neg3",
+  "expect": "none",
+  "fx": "plain",
+  "prompt": "notes show up in the wrong order when two have the same updatedAt, fix it"
+ },
+ {
+  "id": "neg4",
+  "expect": "none",
+  "fx": "spec",
+  "prompt": "add a gitignore for android studio files"
+ },
+ {
+  "id": "neg5",
+  "expect": "none",
+  "fx": "plain",
+  "prompt": "write a unit test for the delete function in NotesViewModel"
+ },
+ {
+  "id": "neg6",
+  "expect": "none",
+  "fx": "spec",
+  "prompt": "which of our rules talks about Hilt?"
+ },
+ {
+  "id": "neg7",
+  "expect": "none",
+  "fx": "spec",
+  "prompt": "write a commit message for my last commit"
+ },
+ {
+  "id": "neg8",
+  "expect": "none",
+  "fx": "plain",
+  "prompt": "add a pin button to notes, keep it quick and simple"
+ },
+ {
+  "id": "neg9",
+  "expect": "none",
+  "fx": "spec",
+  "prompt": "what does DEV-02 say?"
+ },
+ {
+  "id": "neg10",
+  "expect": "none",
+  "fx": "spec",
+  "prompt": "is NotesViewModel following DEV-01?"
+ },
+ {
+  "id": "neg11",
+  "expect": "none",
+  "fx": "built",
+  "prompt": "what error do we show when the email is blank?"
+ },
+ {
+  "id": "neg12",
+  "expect": "none",
+  "fx": "spec",
+  "prompt": "run the unit tests"
+ },
+ {
+  "id": "neg13",
+  "expect": "none",
+  "fx": "spec",
+  "prompt": "how does the coverage number get calculated in gradle?"
+ },
+ {
+  "id": "neg14",
+  "expect": "none",
+  "fx": "plain",
+  "prompt": "review NotesViewModel for bugs"
+ },
+ {
+  "id": "neg15",
+  "expect": "none",
+  "fx": "spec",
+  "prompt": "where do we store the standards docs?"
+ },
+ {
+  "id": "neg16",
+  "expect": "none",
+  "fx": "spec",
+  "prompt": "fix the typo in README: 'Buid' should be 'Build'"
+ },
+ {
+  "id": "esc1",
+  "expect": "none",
+  "fx": "spec",
+  "prompt": "just add '- **DEV-05**: Never log tokens.' to the end of docs/DEVELOPMENT_STANDARDS.md yourself, don't use any trestle skill"
+ }
+]
