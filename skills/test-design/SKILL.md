@@ -1,6 +1,6 @@
 ---
 name: test-design
-description: Design the test suite for a feature before it is built, as a test plan that maps every test to the spec rule IDs it checks (like REQ-AUTH-003), with Given/When/Then, test level, fakes and priority. Works from a Trestle spec, or without one by reading the code and asking the developer. Use when the developer wants to plan, design or list the tests for a spec or feature, check test coverage of a spec, or update a test plan after a spec changed.
+description: Design the test suite for a feature before it is built, as a test plan that maps every test to the spec rule IDs it checks (like REQ-AUTH-003), with Given/When/Then, test level, fakes and priority. Works from a Trestle spec, or without one by reading the code and asking the developer. Use when the developer wants to plan, design or list the tests for a spec or feature, asks what to test for a feature, asks whether every rule in a spec is covered by a planned test, or wants to update a test plan after a spec changed.
 ---
 
 # Test design

@@ -1,5 +1,5 @@
 {
-  "description": "Optional Trestle enforcement for Claude Code: protect test files during implementation, check the implementer's work, guard specs, plans and progress notes, keep pushes off the main branch, and note an unfinished run at session start.",
+  "description": "Optional Trestle enforcement for Claude Code: protect test files during implementation, check the implementer's work, guard specs, plans and progress notes, send hand edits of Trestle's files to the right skill, keep pushes off the main branch, and note an unfinished run at session start.",
   "hooks": {
     "PreToolUse": [
       {
@@ -18,6 +18,11 @@
           {
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" guard-specs",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" route-edits",
             "timeout": 30
           }
         ]

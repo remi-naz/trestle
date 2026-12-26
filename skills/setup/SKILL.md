@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up Trestle in a project by looking at it once and proposing every setting in .trestle.yml (spec folder, ID prefixes, standards docs, test commands per level, lint, type and format checks, coverage command and target, branch or worktree, and whether to suggest tech specs), then writing only what the developer confirms. Running it again shows the current settings and changes only what the developer asks. Use when the developer wants to set up, configure, initialise or check Trestle for a project, or change its settings.
+description: Set up Trestle in a project by looking at it once and proposing every setting in .trestle.yml (spec folder, ID prefixes, standards docs, test commands per level, lint, type and format checks, coverage command and target, branch or worktree, and whether to suggest tech specs), then writing only what the developer confirms. Running it again shows the current settings and changes only what the developer asks. Use when the developer wants to set up, configure, initialise or check Trestle for a project, or to see or change any of its settings, even a one-line change to .trestle.yml such as the coverage target.
 ---
 
 # Setup
