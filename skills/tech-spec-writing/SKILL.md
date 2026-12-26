@@ -1,6 +1,6 @@
 ---
 name: tech-spec-writing
-description: Write or update a technical spec with the developer, the platform-specific companion to an approved Trestle spec. It settles the code structure before tests are written (on Android, for example, the ViewModel's state, actions and one-off events, repository interfaces, navigation, dependency injection, database tables, DAOs, migrations and file locations), each part with a stable ID like TECH-AUTH-003. Use when the developer wants a tech spec, technical design or architecture for a feature that already has a spec, wants to decide class names, interfaces or storage before building, or wants to change an existing .tech.md file.
+description: Write or update a technical spec with the developer, the platform-specific companion to an approved Trestle spec. It settles the code structure before tests are written (on Android, for example, the ViewModel's state, actions and one-off events, the components each screen uses and where each comes from, repository interfaces, navigation, dependency injection, database tables, DAOs, migrations and file locations), each part with a stable ID like TECH-AUTH-003. Use when the developer wants a tech spec, technical design or architecture for a feature that already has a spec, wants to decide class names, interfaces or storage before building, or wants to change an existing .tech.md file.
 ---
 
 # Technical spec writing
@@ -32,6 +32,8 @@ This skill follows the open Agent Skills format and must work in any coding agen
 | An API's paths, fields, status codes and error codes | The spec (its callers depend on them) |
 | Which table, columns, keys and indexes hold the data; DAOs and queries; migration steps; what is in preferences, a file or a cache | The tech spec |
 | Classes, interfaces, state holders, method signatures, modules, dependency injection, file locations | The tech spec |
+| Which components a screen is built from, and whether each is the platform's, shared or custom | The tech spec |
+| How a component looks and behaves for the user | The spec (a design system spec, for a shared one) |
 | How all code in the project is written | The standards |
 
 A data model spec says what the entities mean, which rules their fields follow, and what must happen to the data. The tech spec says how this platform stores them. Refer to its fields by ID instead of listing their rules again.
@@ -62,6 +64,7 @@ Read the standards docs listed under `standards` in `.trestle.yml`, and two or t
 - how state is held and exposed, how actions and one-off events are named and passed,
 - how data access is split (interfaces, implementations, sources) and how errors travel,
 - how dependencies are provided, how navigation is declared,
+- for a feature with screens: where the project's shared components live (a design system module, a component library), which of them fit this feature, and which platform UI toolkit is used directly,
 - what storage exists: databases with their current version and migrations, preferences, caches,
 - what this feature can reuse, and what existing code it must change.
 
@@ -71,11 +74,12 @@ Tell the developer in a few lines what you found and which pattern you will foll
 
 Unlike a spec, a tech spec starts from **your proposal**: the spec and the project already answer most of it. Fill in the [template](templates/tech-spec.md), using only the sections that apply to this platform and feature. Delete the others, except Storage, which gets one line, "Nothing stored on this platform.", so it is never skipped silently.
 
-Then ask only about real choices: where the project shows two patterns, where the spec allows two structures with different costs, new libraries, new tables, and changes to existing code. Give the options and your suggestion.
+Then ask only about real choices: where the project shows two patterns, where the spec allows two structures with different costs, new libraries, new tables, and changes to existing code. Give the options and your suggestion. For a feature with screens, always confirm where each component comes from too (see "Components on each screen").
 
 What the sections hold depends on the platform. For Android, for example:
 
 - **State holders:** the ViewModel, its UI state type with each field's type and **initial value**, its action methods, and its one-off events (navigation, a snackbar).
+- **Screens:** each screen's composable or view with its signature, and its components (below).
 - **Interfaces:** repositories and data sources, with method signatures and how failure is returned.
 - **Storage:** Room or SQLite tables, columns, keys and indexes, DAO methods, the database version and each migration, and what is kept in preferences or a cache.
 - **Wiring:** the DI module and scopes, the navigation route and its arguments.
@@ -92,9 +96,28 @@ Things to settle that are easy to forget:
 - for each schema change: the old and new version, the migration step, and what happens to existing rows,
 - which columns need a unique constraint or index because of a spec rule.
 
+### Components on each screen
+
+Every screen the feature adds or changes gets an entry under **Screens** with a **Components** table: one row for each component that shows or takes something the spec asks for. Leave out plain layout (rows, columns, spacers). A dialog or bottom sheet with components of its own gets its own entry. For a changed screen, list the components this feature adds, changes or relies on, and say the rest stay as they are. A feature without screens on this platform has neither this section nor Shared components.
+
+Each row says where the component comes from, in the **Source** column:
+
+| Source | Meaning | Also write |
+|---|---|---|
+| Platform | Comes with the platform or its UI toolkit (Material 3 `Button`, UIKit `UISwitch`, HTML `<input>`) | Which toolkit |
+| Shared | From the project's own shared components | "as is", "changed" or "new", and for the last two the `TECH-` ID of its entry under Shared components |
+| Custom | Built for this feature and used only there | The `TECH-` ID of its entry under the screen |
+| Library | From a third-party library | The library; a new one also goes under New dependencies |
+
+If the project has its own words for these, or the developer names another kind ("legacy view", "from the partner SDK"), use theirs and say in one line under the table what it means. A custom or shared component that wraps a platform one is Custom or Shared; name what it wraps in its entry.
+
+**Ask the developer where the components come from.** Show the whole table for a screen with your suggested sources and ask them to confirm or correct it, one question per screen. Ask separately only about a real choice, such as "The project has no field that shows an error. Add that to the shared `AppTextField`, or build one for this screen?" Suggest a shared component that fits first, then a platform one, and a custom one only when neither does, unless the project's standards say otherwise. Never record a source you only guessed: look it up in the code, or ask.
+
+**Shared components** is the section for shared components this feature **adds or changes**: the signature or the parameters that change, and what that does to the other screens that use it. One used as is appears only in the Components table, by name. If the shared components have a design system spec, point to its IDs and don't repeat its rules.
+
 ## IDs
 
-Every part gets an ID `TECH-<AREA>-NNN`, with the spec's area code. `TECH` is reserved for tech specs. One ID per class, interface, table, migration or other thing that can be checked on its own; its methods, fields or columns belong to it.
+Every part gets an ID `TECH-<AREA>-NNN`, with the spec's area code. `TECH` is reserved for tech specs. One ID per class, interface, screen, table, migration or other thing that can be checked on its own; its methods, fields or columns belong to it. A Components table belongs to its screen's ID. A custom component, and a shared one that is new or changed, gets an ID of its own; a platform, library or unchanged shared one doesn't.
 
 Numbers count up across **every** tech spec in the area, so `TECH-AUTH-004` means one thing whichever platform it is on: search `<spec_dir>` for `TECH-<AREA>-` and take the next free number. An ID is never reused or renumbered. A dropped part is struck through and marked `Removed in vX.Y`.
 
@@ -113,8 +136,8 @@ If you find a behavior the spec doesn't decide ("what happens to the draft when 
 
 ## Step 6: Review and approval
 
-1. Re-read it against the spec, the data model and the standards. Remove any behavior that slipped in, check that names match across sections and that no hard standard is broken without a recorded exception.
-2. Give the developer a short summary: the main parts, new tables and migrations, existing code that changes, new libraries, exceptions and open questions. Point them to the file.
+1. Re-read it against the spec, the data model and the standards. Remove any behavior that slipped in, check that names match across sections, that every component has a source and every custom, new or changed one has its entry, and that no hard standard is broken without a recorded exception.
+2. Give the developer a short summary: the main parts, custom components and new or changed shared ones, new tables and migrations, existing code that changes, new libraries, exceptions and open questions. Point them to the file.
 3. Ask them to review it and say whether to approve.
 
 Approval gate:
@@ -133,6 +156,8 @@ A library listed under "New dependencies" in an approved tech spec counts as app
 2. Set the status back to `draft` first, then edit. Changed parts keep their ID, new ones get the next free number, removed ones are struck through.
 3. Bump the version (minor for added or clarified parts, major for changed or removed names, signatures or tables), and add a changelog line listing every TECH ID added, changed or removed. That list tells the later steps which tests and code to update.
 4. Re-approve with the same gate.
+
+A tech spec written before the Screens section existed stays valid without it. Add the Components tables when you change it for another reason, or when the developer asks.
 
 An approved migration that has already shipped is never edited: add a new one.
 

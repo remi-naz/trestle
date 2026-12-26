@@ -24,7 +24,8 @@ approved: 2026-12-25
 | Path | New or changed | Holds |
 |---|---|---|
 | `app/src/main/java/com/example/auth/SignInViewModel.kt` | New | TECH-AUTH-001, TECH-AUTH-002 |
-| `app/src/main/java/com/example/auth/SignInScreen.kt` | New | TECH-AUTH-003 |
+| `app/src/main/java/com/example/auth/SignInScreen.kt` | New | TECH-AUTH-003, TECH-AUTH-011 |
+| `app/src/main/java/com/example/ui/AppTextField.kt` | Changed | TECH-AUTH-012 |
 | `app/src/main/java/com/example/auth/SessionRepository.kt` | New | TECH-AUTH-004, TECH-AUTH-005 |
 | `app/src/main/java/com/example/auth/TokenStore.kt` | New | TECH-AUTH-006, TECH-AUTH-007 |
 | `app/src/main/java/com/example/auth/AuthModule.kt` | New | TECH-AUTH-010 |
@@ -62,9 +63,25 @@ Holds the form, checks it and sends the sign-in request. Constructed with a `Ses
 |---|---|---|
 | `OpenHome` | Nothing | REQ-AUTH-001, STATE-AUTH-005 |
 
+## Screens
+
 ### TECH-AUTH-003 `SignInScreen`
 
 `@Composable fun SignInScreen(viewModel: SignInViewModel, onOpenHome: () -> Unit)`. Turns error types into the spec's messages from string resources, and sets the labels for UI-AUTH-002.
+
+**Components**
+
+| Component | Source | Used for | Spec IDs |
+|---|---|---|---|
+| `AppTextField` | Shared, changed (TECH-AUTH-012) | Email and password fields, each with its error | STATE-AUTH-001, UI-AUTH-001, UI-AUTH-002 |
+| `SignInButton` | Custom (TECH-AUTH-011) | Sign in, with the progress indicator | STATE-AUTH-002, UI-AUTH-002 |
+| `Text` | Platform (Material 3) | The message under the form | STATE-AUTH-003, ERR-AUTH-001, ERR-AUTH-002 |
+
+- **TECH-AUTH-011** `SignInButton(isSending: Boolean, onClick: () -> Unit)`: wraps Material 3's `Button` and `CircularProgressIndicator`.
+
+## Shared components
+
+- **TECH-AUTH-012** `AppTextField` (changed): gets `errorText: String? = null`, drawn under the field. Other screens that use it: none change, because the parameter is optional.
 
 ## Interfaces and services
 
@@ -132,6 +149,7 @@ None.
 
 ## Changes to existing code
 
+- `AppTextField` gets an optional `errorText` (TECH-AUTH-012).
 - `AppNavigation` gets the `sign-in` route and asks `AppStart` for its first screen.
 
 ## Where each rule lives
@@ -143,7 +161,7 @@ None.
 | REQ-AUTH-003 | TECH-AUTH-001 |
 | REQ-AUTH-004 | TECH-AUTH-008, TECH-AUTH-009 |
 | STATE-AUTH-001 | TECH-AUTH-001, TECH-AUTH-003 |
-| STATE-AUTH-002 | TECH-AUTH-001, TECH-AUTH-003 |
+| STATE-AUTH-002 | TECH-AUTH-001, TECH-AUTH-003, TECH-AUTH-011 |
 | STATE-AUTH-003 | TECH-AUTH-001, TECH-AUTH-003 |
 | STATE-AUTH-004 | TECH-AUTH-001 |
 | STATE-AUTH-005 | TECH-AUTH-001, TECH-AUTH-009 |
@@ -153,7 +171,7 @@ None.
 | VAL-AUTH-003 | TECH-AUTH-001 |
 | ERR-AUTH-001 | TECH-AUTH-001, TECH-AUTH-004 |
 | ERR-AUTH-002 | TECH-AUTH-001, TECH-AUTH-004 |
-| UI-AUTH-001 | TECH-AUTH-003 |
+| UI-AUTH-001 | TECH-AUTH-003, TECH-AUTH-012 |
 | REQ-AUTH-005 | TECH-AUTH-004, TECH-AUTH-007 |
 | UI-AUTH-002 | TECH-AUTH-003 |
 | SEC-AUTH-001 | TECH-AUTH-002 (one `WrongCredentials` for both causes) |
@@ -170,5 +188,5 @@ None.
 
 | Version | Date | Spec version | Change | IDs added / changed / removed |
 |---|---|---|---|---|
-| 0.1 | 2026-12-25 | 1.0 | First draft | TECH-AUTH-001 to TECH-AUTH-010 added |
+| 0.1 | 2026-12-25 | 1.0 | First draft | TECH-AUTH-001 to TECH-AUTH-012 added |
 | 1.0 | 2026-12-25 | 1.0 | Approved | |

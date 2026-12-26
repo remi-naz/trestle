@@ -6,10 +6,11 @@ All notable changes to Trestle. The format follows [Keep a Changelog](https://ke
 
 ### Added
 - Optional Claude Code hook: a hand edit of `.trestle.yml`, a standards doc or a file in the spec folder, made before any Trestle skill was used in the session, is sent back once with the skill to use. Asking for a plain edit still works.
+- Tech specs have a Screens section, where each screen gets a Components table: every component it uses and whether it is the platform's, shared from the project (as is, changed or new), custom-built, from a library, or a kind you name. You confirm the sources while the tech spec is written. A Shared components section describes the shared ones the feature adds or changes. The test designer, implementer and verifier use both. Existing tech specs stay valid without them.
 
 ### Changed
 - For maintainers: a manual `Release` workflow bumps the version and closes the changelog in a pull request, merges it, tags the release and moves the plugin-basket pin. See `.github/RELEASING.md`.
-- `evals/`: 78 plain-words prompts and a script that runs them through the real `claude` CLI and reports which skill was picked, to check descriptions and the hook after any change. No skill reads it.
+- `evals/`: 80 plain-words prompts and a script that runs them through the real `claude` CLI and reports which skill was picked, to check descriptions and the hook after any change. No skill reads it.
 - The standards, setup, test-design and spec-verification skills describe more of the ways people ask for them, such as one-line rule changes, "from now on" rules, changing one setting, "what should we test" and "does the code match what we agreed", so Claude picks them more often.
 
 ## [1.1.0] - 2026-12-25

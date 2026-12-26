@@ -521,6 +521,18 @@ Asked for by the user on 2026-12-26, after a test of 1.1.0 with 72 prompts in re
 - **Answer:** Yes: a manual `Release` workflow (`.github/workflows/release.yml`, with `.github/scripts/release.py`) that takes the bump type and does D-082's steps: a release pull request with the version bump and the closed changelog, merged through the API so GitHub signs it, then the tag, the GitHub release and the plugin-basket pin pull request. It needs a GitHub App and two secrets, set up once (`.github/RELEASING.md`). Tags are no longer signed by hand (Claude's suggestion).
 - **Date:** 2026-12-26
 
+## Components in tech specs
+
+Asked for by the user on 2026-12-26.
+
+### D-091 Components on each screen
+- **Question:** (Asked by the user.) Can a tech spec say, with each screen, which components it uses and what they are: native, custom-built, shared from the project's component suite, or something else?
+- **Answer:** Yes. A Screens section gives every screen a Components table with a Source per component: Platform, Shared (as is, changed or new), Custom, Library, or the developer's own word. The skill suggests sources from the code and the developer confirms them, one question per screen.
+- **Shared components section:** the template had none; the skill had added one by itself in a real tech spec (BareMinimum's Today). It is now part of the template, for shared components the feature adds or changes. The Components table points to it by ID (Claude's suggestion).
+- **IDs:** the table belongs to the screen's `TECH-` ID. Custom, new and changed shared components get their own; platform, library and unchanged shared ones don't, because there is nothing of this feature's to check in them (Claude's suggestion).
+- **Later steps:** no test only proves which component is used; the verifier checks sources by reading the code, and a mismatch is a structure difference. Tech specs without the section stay valid, so this is a minor change (D-082).
+- **Date:** 2026-12-26
+
 ## Platform facts checked (2026-12-19, code.claude.com/docs)
 - Only `name` is required in `plugin.json`. `version` pins users until bumped.
 - Plugin names may not start with `claude-`, `anthropic-` or `cc-plugin-`. `trestle` is clear.
