@@ -5,7 +5,7 @@ Checks that Trestle's skills are picked when they should be, by asking Claude th
 No Trestle skill reads this folder. It sits in the repo, so it is also copied into the installed plugin, which is a few small files.
 
 ```bash
-python3 evals/run.py                      # all 78 cases once
+python3 evals/run.py                      # all 80 cases once
 python3 evals/run.py --runs 3             # three runs per case, since results vary
 python3 evals/run.py --ids std1,td4,neg1  # a few cases
 python3 evals/run.py --plugin ../trestle-variant   # test a changed copy

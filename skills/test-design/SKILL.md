@@ -94,9 +94,10 @@ The spec still decides what is tested; the tech spec tells you where. Use it to:
 
 - name the part each test drives and reads in an **Under test** line (`SignInViewModel.onSignInTapped()`, state `SignInUiState.passwordError`),
 - fake the interfaces it declares for things outside the feature, by name,
-- pick the level: a rule carried out by one class is a unit test; one that depends on a table's constraint needs the real database.
+- pick the level: a rule carried out by one class is a unit test; one that depends on a table's constraint needs the real database,
+- see from each screen's **Components** table what is this feature's own. Rules a custom, new or changed shared component carries out need tests here. Don't test what a platform, library or unchanged shared component already does by itself, only that the screen uses it as the spec asks.
 
-Don't write tests that only prove the structure exists (that a class or a column is there); the verifier checks that by reading the code. The one exception is a **data migration**: each one in the tech spec gets a test, or a "checked by hand" entry, that starts from data in the old version and checks what the spec says must happen to it. It covers the spec ID for that rule, and the `TECH-` ID too.
+Don't write tests that only prove the structure exists (that a class or a column is there, or that a screen uses a certain component); the verifier checks that by reading the code. The one exception is a **data migration**: each one in the tech spec gets a test, or a "checked by hand" entry, that starts from data in the old version and checks what the spec says must happen to it. It covers the spec ID for that rule, and the `TECH-` ID too.
 
 If the feature has tech specs for several platforms, give each test a **Platform** line. A rule that more than one platform carries out (see each tech spec's "Where each rule lives") needs a test on each of them.
 
@@ -127,7 +128,7 @@ Fake only what is **outside the feature's own code**: network and servers, datab
 Suggest these only where they clearly fit, each marked `optional` so the developer chooses:
 
 - **Random-input (property-based) tests:** for rules over a wide input space, such as validation, parsing, formatting or round-trips (save then load gives back the same data).
-- **Screenshot (visual regression) tests:** for UI rules about layout, theming or design-system components, especially when several states or themes must look right.
+- **Screenshot (visual regression) tests:** for UI rules about layout, theming or design-system components, especially when several states or themes must look right. With a tech spec, look first at its custom, new and changed shared components.
 - **Contract tests:** for an API spec, checking that client and server agree on the request and response format.
 - **Snapshot tests of output:** for generated text or structured output that should not change by accident.
 

@@ -55,6 +55,26 @@ delete the rest (Storage always stays). Remove all template comments.
 |---|---|---|
 | | | |
 
+## Screens
+<!-- Every screen, dialog or sheet this feature adds or changes, one sub-heading each. Delete if there are none on this platform. -->
+### TECH-<AREA>-0NN `<ScreenName>`
+<Its signature, and which state holder it draws.>
+
+**Components**
+
+<!-- One row per component that shows or takes something the spec asks for; no plain layout.
+Source: Platform (which toolkit) | Shared, as is | Shared, changed (TECH ID) | Shared, new (TECH ID) | Custom (TECH ID) | Library (which), or the project's own word, explained under the table. -->
+| Component | Source | Used for | Spec IDs |
+|---|---|---|---|
+| | | | |
+
+<!-- One line per custom component in the table: -->
+- **TECH-<AREA>-0NN** `<CustomComponent>`: <signature, and what it wraps, if anything>
+
+## Shared components
+<!-- Components of the project's shared set that this feature adds or changes. Ones used as is appear only in the Components tables. "None added or changed." if so. -->
+- **TECH-<AREA>-0NN** `<Name>` (<new or changed>): <signature or changed parameters>. Other screens that use it: <what changes for them, or "none">.
+
 ## Interfaces and services
 <!-- Repositories, data sources, clients, services, handlers. Signatures in the project's language, with how failure is returned. -->
 ### TECH-<AREA>-0NN `<Name>`

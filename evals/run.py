@@ -60,7 +60,7 @@ def run_case(case, rep, args, base, out_dir):
     def kill():
         try:
             os.killpg(proc.pid, signal.SIGTERM)
-        except ProcessLookupError:
+        except (ProcessLookupError, PermissionError):  # already gone (macOS reports the second)
             pass
 
     def on_timeout():
@@ -82,7 +82,8 @@ def run_case(case, rep, args, base, out_dir):
             if e.get("parent_tool_use_id"):
                 continue
             done = False
-            content = (e.get("message") or {}).get("content") or []
+            message = e.get("message")  # plain text in some system events
+            content = (message.get("content") if isinstance(message, dict) else None) or []
             if e.get("type") == "user":
                 for b in content:
                     if isinstance(b, dict) and b.get("type") == "tool_result" and b.get("tool_use_id") in pending:

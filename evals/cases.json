@@ -168,6 +168,18 @@
   "prompt": "what classes and interfaces do we need for sign in on android? let's settle that"
  },
  {
+  "id": "tech6",
+  "expect": "tech-spec-writing",
+  "fx": "spec",
+  "prompt": "write down which components the sign in screen will use on android, which ones are ours and which are just material"
+ },
+ {
+  "id": "tech7",
+  "expect": "tech-spec-writing",
+  "fx": "plan",
+  "prompt": "in the login android design, the sign in button should come from our shared components instead of being custom"
+ },
+ {
   "id": "td1",
   "expect": "test-design",
   "fx": "spec",

@@ -107,9 +107,11 @@ Start by describing what you want to spec. Claude then interviews you, writing t
 /trestle:tech-spec-writing docs/specs/auth/login.android.tech.md
 ```
 
-A spec says what a feature does. A **tech spec** says how it is structured in code on one platform, before the tests are written. For Android that is the ViewModel's state, actions and one-off events, repository interfaces, database tables, DAOs and migrations, what is kept in preferences or a cache, navigation, dependency injection and file locations. Trestle reads your standards and similar features, proposes a structure in your project's own patterns, and asks only about real choices.
+A spec says what a feature does. A **tech spec** says how it is structured in code on one platform, before the tests are written. For Android that is the ViewModel's state, actions and one-off events, the components on each screen, repository interfaces, database tables, DAOs and migrations, what is kept in preferences or a cache, navigation, dependency injection and file locations. Trestle reads your standards and similar features, proposes a structure in your project's own patterns, and asks only about real choices.
 
 It is saved next to the spec as `<name>.<platform>.tech.md`, so one feature can have `login.android.tech.md` and `login.backend.tech.md`. Behavior stays in the spec and is referred to by ID, so the two can't contradict each other. For storage: "the selected date survives a restart" belongs in the spec, and the table, columns, indexes and migration belong in the tech spec. A table at the end shows which part of the code carries out each spec rule.
+
+Each screen has a **Components** table that says what it is built from and where each component comes from: the platform (such as Material 3), your project's shared components, custom-built for this feature, a third-party library, or a kind you name yourself. Trestle suggests the sources from your code and asks you to confirm them. Shared components the feature adds or changes are described once, in their own Shared components section, and the table points there.
 
 The test writer takes names and signatures from it, the implementer builds to it and reports any difference, and the verifier checks the code against each `TECH-` ID. It is optional: `build-feature` asks once per feature whether to write one (set `tech_specs: off` to stop it asking), and everything works without it. You approve it like a spec, and when the spec changes it is checked again.
 
