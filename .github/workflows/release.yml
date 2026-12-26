@@ -108,9 +108,27 @@ jobs:
           pr_url=$(gh pr create --base main --head "$BRANCH" --title "Release $VERSION" --body-file "$RUNNER_TEMP/pr.md")
           sleep 15
           gh pr checks "$pr_url" --watch --interval 10
-          gh pr merge "$pr_url" --squash --delete-branch
+          # Merge through the API, not `gh pr merge`: after the checks pass, gh sees the PR
+          # as "blocked" by the two-review rule and refuses before asking GitHub.
+          # The API asks GitHub, which lets the merge through because the bot is on the
+          # ruleset's bypass list (right after creating the PR, gh merges the same way
+          # only because the PR's state has not been worked out yet).
+          number=${pr_url##*/}
+          gh api -X PUT "repos/${GITHUB_REPOSITORY}/pulls/${number}/merge" -f merge_method=squash
+          gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/heads/${BRANCH}"
           sha=$(gh pr view "$pr_url" --json mergeCommit --jq .mergeCommit.oid)
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      # A failed merge (a ruleset the bot may not bypass, a failing check) must not
+      # leave an open release PR and branch behind, or the next run would collide.
+      - name: Clean up after a failed merge
+        if: ${{ failure() && steps.pr.outcome == 'failure' }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          BRANCH: ${{ steps.branch.outputs.name }}
+        run: |
+          gh pr close "$BRANCH" --delete-branch --comment "Closing: the Release workflow could not merge this. See the failed run." \
+            || git push origin --delete "$BRANCH" || true
 
       - name: Tag the merged commit
         env:
