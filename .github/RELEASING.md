@@ -19,9 +19,9 @@ The workflow needs a GitHub App, because pull requests and releases made with th
 
 1. Create a GitHub App (Settings → Developer settings → GitHub Apps) with repository permissions **Contents: read and write**, **Pull requests: read and write**, **Metadata: read**. No webhook. Install it on `trestle` and `plugin-basket`.
 2. In the app's settings, generate a private key.
-3. In `trestle` → Settings → Secrets and variables → Actions, add `RELEASE_BOT_CLIENT_ID` (the app's client ID) and `RELEASE_BOT_PRIVATE_KEY` (the whole `.pem` file).
+3. In `trestle` → Settings → Secrets and variables → Actions, add `PR_COMBI_BOT_CLIENT_ID` (the app's client ID) and `PR_COMBI_BOT_PRIVATE_KEY` (the whole `.pem` file).
 4. In `trestle` → Settings → Rules → Main Protection, add the app under **Bypass list**, with the mode "For pull requests only". The ruleset asks for two approving reviews, which the release pull request can't get otherwise.
 
-You can reuse an app you already have for this (for example the one an Android project uses) by giving it access to these two repositories and adding the same two secrets here.
+The workflow uses the same App and secret names as the author's other projects (PR combi bot), so if that App is already installed on these two repositories and on the ruleset's bypass list, only the two secrets are left to add.
 
 To check the script without releasing, run `python3 .github/scripts/release.py minor --notes-file /tmp/notes.md` in a throwaway clone and read the diff.
