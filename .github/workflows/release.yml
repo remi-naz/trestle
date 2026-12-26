@@ -1,0 +1,160 @@
+name: Release
+
+# Run by hand from the Actions tab, on main. Does what the manual release steps
+# did: a release pull request (version bump + changelog), merged, then a tag, a
+# GitHub release and, optionally, the plugin-basket pin. See .github/RELEASING.md
+# for the one-time setup (a GitHub App and two secrets).
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump-type:
+        description: "Which part of the version to bump (minor for new features, patch for fixes)"
+        required: true
+        type: choice
+        default: minor
+        options:
+          - patch
+          - minor
+          - major
+      update-marketplace:
+        description: "Also move the Trestle pin in the plugin-basket marketplace to the new tag"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only release from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run this workflow from main (\"Use workflow from\")."
+          exit 1
+
+      # An App token, not GITHUB_TOKEN: pull requests and releases made with
+      # GITHUB_TOKEN don't start other workflows (the validate check), and the
+      # App is allowed to merge into main through the ruleset.
+      - name: Mint token as release bot
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.RELEASE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: |
+            trestle
+            plugin-basket
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Bump version and close the changelog
+        id: bump
+        env:
+          BUMP_TYPE: ${{ inputs.bump-type }}
+        run: python3 .github/scripts/release.py "$BUMP_TYPE" --notes-file "$RUNNER_TEMP/notes.md"
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Commit on a release branch
+        id: branch
+        env:
+          VERSION: ${{ steps.bump.outputs.new_version }}
+        run: |
+          branch="release-$VERSION"
+          git checkout -b "$branch"
+          git add -A
+          git commit -m "Release $VERSION"
+          git push origin "$branch"
+          echo "name=$branch" >> "$GITHUB_OUTPUT"
+
+      # main needs a pull request and signed commits. A squash-merge made through
+      # the API is signed by GitHub itself, so this satisfies the rule without a
+      # signing key on the runner.
+      - name: Open the pull request, wait for checks, merge
+        id: pr
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          VERSION: ${{ steps.bump.outputs.new_version }}
+          BRANCH: ${{ steps.branch.outputs.name }}
+        run: |
+          set -eu
+          {
+            printf '%s\n' '<!-- claude-projects-attribution -->' ''
+            printf 'Automated release %s: version bump in the plugin manifests and the README status line, and the changelog closed.\n' "$VERSION"
+          } > "$RUNNER_TEMP/pr.md"
+          pr_url=$(gh pr create --base main --head "$BRANCH" --title "Release $VERSION" --body-file "$RUNNER_TEMP/pr.md")
+          sleep 15
+          gh pr checks "$pr_url" --watch --interval 10
+          gh pr merge "$pr_url" --squash --delete-branch
+          sha=$(gh pr view "$pr_url" --json mergeCommit --jq .mergeCommit.oid)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Tag the merged commit
+        env:
+          TAG: ${{ steps.bump.outputs.tag }}
+          SHA: ${{ steps.pr.outputs.sha }}
+        run: |
+          set -eu
+          git fetch origin main
+          git tag -a "$TAG" "$SHA" -m "Trestle ${TAG#v}"
+          git push origin "$TAG"
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          TAG: ${{ steps.bump.outputs.tag }}
+        run: gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+
+      - name: Move the plugin-basket pin
+        if: ${{ inputs.update-marketplace }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          VERSION: ${{ steps.bump.outputs.new_version }}
+          TAG: ${{ steps.bump.outputs.tag }}
+        run: |
+          set -eu
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY_OWNER}/plugin-basket.git" "$RUNNER_TEMP/basket"
+          cd "$RUNNER_TEMP/basket"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          file=.claude-plugin/marketplace.json
+          python3 - "$file" "$TAG" <<'PY'
+          import json, re, sys
+          path, tag = sys.argv[1:3]
+          text = open(path).read()
+          trestle = [p for p in json.loads(text)["plugins"] if p["name"] == "trestle"][0]
+          old = trestle["source"]["ref"]
+          if old == tag:
+              sys.exit("marketplace already pinned to " + tag)
+          assert text.count('"ref": "' + old + '"') == 1
+          open(path, "w").write(text.replace('"ref": "' + old + '"', '"ref": "' + tag + '"'))
+          PY
+          branch="pin-trestle-$VERSION"
+          git checkout -b "$branch"
+          git commit -am "Pin Trestle to $TAG"
+          git push origin "$branch"
+          pr_url=$(gh pr create --base main --head "$branch" --title "Pin Trestle to $TAG" --body "Automated: moves the Trestle pin to $TAG.")
+          gh pr merge "$pr_url" --squash --delete-branch
