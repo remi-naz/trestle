@@ -5,7 +5,7 @@ These hooks are extra enforcement for Claude Code users only. The skills'
 own instructions stay the rule everywhere; other agents ignore this folder.
 
 Usage (from claude-code.json):
-    trestle_hooks.py <guard-tests|check-implementer|guard-specs|guard-git|session-start>
+    trestle_hooks.py <guard-tests|check-implementer|guard-specs|guard-git|session-start|route-edits>
 Hook input arrives as JSON on stdin. Python 3 standard library only.
 
 Every hook fails open: if something can't be read or parsed, it allows the
@@ -505,6 +505,90 @@ def guard_git(data):
                 return
 
 
+# ------------------------------------------- 6. route edits to the right skill
+
+# Which skill owns which of Trestle's files, for edits made in the developer's
+# own session. Checked in this order; the first match wins.
+ROUTE_MARK = "Trestle routes edits"
+
+
+def standards_files(root):
+    """Paths listed under standards: in .trestle.yml, made absolute."""
+    text = read_text(os.path.join(root, ".trestle.yml")) or ""
+    m = re.search(r"^standards:[ \t]*(#.*)?\n((?:[ \t-].*\n?|\n)*)", text, re.M)
+    if not m:
+        return []
+    files = []
+    for fm in re.finditer(r"^[ \t-]*file:[ \t]*(['\"]?)([^'\"#\n]+?)\1[ \t]*(#.*)?$", m.group(2), re.M):
+        files.append(os.path.normpath(os.path.join(root, fm.group(2).strip())))
+    return files
+
+
+def owning_skill(root, path):
+    """(skill, what the file is) for one of Trestle's files, else None."""
+    path = os.path.normpath(os.path.abspath(path))
+    if path == os.path.join(root, ".trestle.yml"):
+        return "setup", "Trestle's settings file"
+    if path in standards_files(root):
+        return "standards", "one of the project's standards docs"
+    if in_spec_dir(root, path) and path.endswith(".md"):
+        if path.endswith(RUN_NOTE_SUFFIX):
+            return "build-feature", "a build-feature progress note"
+        if path.endswith(".testplan.md"):
+            return "test-design", "a test plan"
+        if path.endswith(TECH_SPEC_SUFFIX):
+            return "tech-spec-writing", "a tech spec"
+        return "spec-writing", "a spec"
+    return None
+
+
+def transcript_text(data):
+    path = data.get("transcript_path")
+    return read_text(path) if path else None
+
+
+def route_edits(data):
+    """PreToolUse on Edit/Write/MultiEdit in the developer's own session.
+
+    Skill descriptions are matched by wording, so Claude sometimes makes a
+    small change to a standards doc, .trestle.yml or a spec by hand instead
+    of through its skill, which keeps IDs, versions and Changelogs straight.
+    When no Trestle skill has been used in the session yet, the first such
+    edit is sent back with the name of the skill to use. Only once per file:
+    if Claude tries again (because the developer asked for a plain edit), the
+    edit goes through. Agents are left alone; they have their skills preloaded.
+    """
+    if data.get("agent_type"):
+        return
+    path = target_file(data)
+    if not path:
+        return
+    root = find_root(path)
+    if not root:
+        return
+    owner = owning_skill(root, path)
+    if not owner:
+        return
+    transcript = transcript_text(data)
+    if transcript is None:
+        return
+    if re.search(r'"skill"\s*:\s*"trestle:', transcript) or "<command-name>/trestle:" in transcript:
+        return
+    relpath = rel(root, path)
+    if f"{ROUTE_MARK}: {relpath} " in transcript:
+        return
+    skill, what = owner
+    pre_tool_decision(
+        "deny",
+        f"{ROUTE_MARK}: {relpath} is {what}, which Trestle changes through its "
+        f"{skill} skill, even for a one-line change, so that IDs, versions and "
+        f"Changelogs stay right. Use the Skill tool with trestle:{skill}, then "
+        "make the change by following it. If the developer explicitly asked for "
+        "a plain edit without Trestle, try the same edit again and it will go "
+        "through.",
+    )
+
+
 # ------------------------------------------------ 4. resume on session start
 
 
@@ -546,6 +630,7 @@ def main():
         "guard-specs": guard_specs,
         "session-start": session_start,
         "guard-git": guard_git,
+        "route-edits": route_edits,
     }.get(command)
     data = read_input()
     if not handler or not isinstance(data, dict):

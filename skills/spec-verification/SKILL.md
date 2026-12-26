@@ -1,6 +1,6 @@
 ---
 name: spec-verification
-description: Check a built feature against its Trestle spec, without changing anything. Reports every spec ID with the tests that cover it and whether they pass, spec rules the code doesn't actually follow, behavior the spec never asked for, leftover stubs, changed test files and line coverage against the target. Use when the developer wants to verify, audit or check a feature or its tests against its spec, usually after implementation and before marking the spec implemented.
+description: Check a built feature against its Trestle spec, without changing anything. Reports every spec ID with the tests that cover it and whether they pass, spec rules the code doesn't actually follow, behavior the spec never asked for, leftover stubs, changed test files and line coverage against the target. Use when the developer wants to verify, audit or check a feature or its tests against its spec, or asks whether the code matches what was agreed, usually after implementation and before marking the spec implemented.
 ---
 
 # Spec verification

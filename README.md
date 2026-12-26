@@ -63,6 +63,8 @@ Knowledge lives in skills. The agents (`test-designer`, `test-writer`, `implemen
 | `/trestle:spec-verification` | Checks a built feature against its spec |
 | `/trestle:build-feature` | Runs all of the above for one feature |
 
+You can also just ask in your own words, such as "add a rule that ViewModels never hold a Context", and Claude picks the skill from its description. That usually works, but descriptions are matched by meaning, so typing the command is the sure way. In Claude Code, an [optional hook](#optional-claude-code-hooks) also catches hand edits to Trestle's files.
+
 In other agents the same skills are named without the `trestle:` prefix (see [Other coding agents](#other-coding-agents)).
 
 ### Setting up a project
@@ -244,6 +246,7 @@ In Claude Code, Trestle also installs hooks that turn some of its rules into har
 - **Approved specs don't drift.** An `approved` or `implemented` spec can only be edited in a way that changes its status (back to `draft`, or on to `implemented` or `deprecated`) or touches nothing but its Changelog section. Anything else is refused with a note to go through the spec-writing skill.
 - **Specs, plans and progress notes stay in your hands.** Trestle's agents can't edit a spec or a progress note, and can't set a spec or test plan to `approved`: only you approve, in your own session. Tech specs are guarded the same way. An approved test plan is guarded like an approved spec: only a status change or a Changelog entry.
 - **Nothing is pushed to the main branch.** In a Trestle project, a `git push` that would reach `main`, `master` or the remote's default branch is refused, and Trestle's agents can't commit, push, switch branches, reset or stash at all. `build-feature` commits and pushes the feature branch itself, at the end.
+- **Edits go through the right skill.** In your own session, if Claude starts to edit `.trestle.yml`, a standards doc listed under `standards:`, or a spec, tech spec, test plan or progress note by hand before any Trestle skill has been used, the edit is sent back with the skill to use (setup, standards, spec-writing, tech-spec-writing, test-design or build-feature). That keeps IDs, versions and Changelogs right even for one-line changes. It happens once per file: if you asked for a plain edit, Claude tries again and the edit goes through.
 - **Unfinished runs are noticed.** When a session starts, a hook looks for progress notes that aren't `done` and tells Claude which feature stopped at which stage, so it can offer to continue with `build-feature`. It says nothing when no run is in progress, and it never starts anything on its own.
 
 The hooks read `spec_dir` from `.trestle.yml` and do nothing in a project without it. They need `python3` (standard library only) and `git`, and do nothing if `python3` is missing. If a hook can't read something, it lets the action through rather than block you.

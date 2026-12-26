@@ -2,6 +2,15 @@
 
 All notable changes to Trestle. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). From 1.0.0 on, every release comes in its own pull request that bumps the version and updates these docs.
 
+## [Unreleased]
+
+### Added
+- Optional Claude Code hook: a hand edit of `.trestle.yml`, a standards doc or a file in the spec folder, made before any Trestle skill was used in the session, is sent back once with the skill to use. Asking for a plain edit still works.
+
+### Changed
+- `evals/`: 78 plain-words prompts and a script that runs them through the real `claude` CLI and reports which skill was picked, to check descriptions and the hook after any change. No skill reads it.
+- The standards, setup, test-design and spec-verification skills describe more of the ways people ask for them, such as one-line rule changes, "from now on" rules, changing one setting, "what should we test" and "does the code match what we agreed", so Claude picks them more often.
+
 ## [1.1.0] - 2026-12-25
 
 Optional technical specs, and tests that fail on behavior rather than on stubs that throw. Existing projects and specs keep working unchanged.

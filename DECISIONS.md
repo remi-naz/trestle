@@ -507,6 +507,15 @@ Asked for by the user on 2026-12-25. The user confirmed that tech specs are opti
 - **Answer:** Yes, it confirms once, before starting, whether there is a tech spec it should refer to. In the developer's session the implementation skill asks. The `implementer` agent can't ask questions, so `build-feature` asks before handing over and records the answer in the progress note. With `tech_specs: off` and none found, nobody asks (Claude's suggestion).
 - **Date:** 2026-12-25
 
+## Skill triggering
+
+Asked for by the user on 2026-12-26, after a test of 1.1.0 with 72 prompts in real `claude -p` runs: no skill fired for the wrong job and none fired on prompts that needed no skill, but Claude often made small edits to rules docs or `.trestle.yml`, or answered test questions, without the skill.
+
+### D-089 Descriptions and an edit hook for skill triggering
+- **Question:** (Asked by the user.) How do we make the skills trigger as often as possible?
+- **Answer:** Two layers. The "Use when" sentences of standards, setup, test-design and spec-verification name the asks that missed: one-line edits, lasting rules ("from now on"), seeing or changing any setting, "what should we test", "is every rule covered", "does the code match what was agreed". A new optional Claude Code hook, `route-edits`, sends back a hand edit of `.trestle.yml`, a listed standards doc, or a file in the spec folder in the developer's own session when no Trestle skill has been used yet, naming the skill to use. It does so once per file, so an explicit "just edit it" still goes through, and it leaves agents alone. It reads the session transcript to see whether a Trestle skill was used, and lets the edit through if it can't (Claude's suggestion). The README says typing the command is the sure way. The prompts and the script that runs them live in `evals/`, so a change to a description can be checked against the same cases (the user agreed on 2026-12-26).
+- **Date:** 2026-12-26
+
 ## Platform facts checked (2026-12-19, code.claude.com/docs)
 - Only `name` is required in `plugin.json`. `version` pins users until bumped.
 - Plugin names may not start with `claude-`, `anthropic-` or `cc-plugin-`. `trestle` is clear.
