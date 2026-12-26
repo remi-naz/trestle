@@ -17,6 +17,7 @@ fixtures.py), prompt. Results go to evals/results/ (git-ignored).
 import argparse
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -110,8 +111,9 @@ def run_case(case, rep, args, base, out_dir):
     proc.wait()
     timer.cancel()
     shutil.rmtree(work, ignore_errors=True)
-    shutil.rmtree(os.path.expanduser("~/.claude/projects/" + project.replace("/", "-").replace(".", "-")),
-                  ignore_errors=True)
+    # Claude Code keeps a transcript folder per project path; drop the throwaway one.
+    slug = re.sub(r"[^A-Za-z0-9]", "-", os.path.realpath(project))
+    shutil.rmtree(os.path.expanduser("~/.claude/projects/" + slug), ignore_errors=True)
     got = (r["got"] or "none").replace("trestle:", "")
     r["ok"] = got == r["expect"]
     print(f"{'ok  ' if r['ok'] else 'MISS'} {r['id']:8}#{rep} want={r['expect']:18} got={got:18} [{r['stop']}]"
