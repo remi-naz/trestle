@@ -516,6 +516,11 @@ Asked for by the user on 2026-12-26, after a test of 1.1.0 with 72 prompts in re
 - **Answer:** Two layers. The "Use when" sentences of standards, setup, test-design and spec-verification name the asks that missed: one-line edits, lasting rules ("from now on"), seeing or changing any setting, "what should we test", "is every rule covered", "does the code match what was agreed". A new optional Claude Code hook, `route-edits`, sends back a hand edit of `.trestle.yml`, a listed standards doc, or a file in the spec folder in the developer's own session when no Trestle skill has been used yet, naming the skill to use. It does so once per file, so an explicit "just edit it" still goes through, and it leaves agents alone. It reads the session transcript to see whether a Trestle skill was used, and lets the edit through if it can't (Claude's suggestion). The README says typing the command is the sure way. The prompts and the script that runs them live in `evals/`, so a change to a description can be checked against the same cases (the user agreed on 2026-12-26).
 - **Date:** 2026-12-26
 
+### D-090 Releases by workflow
+- **Question:** (Asked by the user, who has a similar workflow in an Android project.) Can the release steps be automated?
+- **Answer:** Yes: a manual `Release` workflow (`.github/workflows/release.yml`, with `.github/scripts/release.py`) that takes the bump type and does D-082's steps: a release pull request with the version bump and the closed changelog, merged through the API so GitHub signs it, then the tag, the GitHub release and the plugin-basket pin pull request. It needs a GitHub App and two secrets, set up once (`.github/RELEASING.md`). Tags are no longer signed by hand (Claude's suggestion).
+- **Date:** 2026-12-26
+
 ## Platform facts checked (2026-12-19, code.claude.com/docs)
 - Only `name` is required in `plugin.json`. `version` pins users until bumped.
 - Plugin names may not start with `claude-`, `anthropic-` or `cc-plugin-`. `trestle` is clear.
